@@ -1,4 +1,6 @@
 import { defineWorkersConfig, readD1Migrations } from '@cloudflare/vitest-pool-workers/config';
+import cloudflare from './cloudflare.config.ts';
+import wrangler from './wrangler.config.ts';
 
 export default defineWorkersConfig(async () => ({
 	test: {
@@ -6,8 +8,12 @@ export default defineWorkersConfig(async () => ({
 		poolOptions: {
 			workers: {
 				singleWorker: true,
-				wrangler: { configPath: './wrangler.jsonc' },
+				// The pool can't read cloudflare.config.ts, so the Worker's settings are passed on here.
+				main: cloudflare.worker.entrypoint,
 				miniflare: {
+					compatibilityDate: cloudflare.worker.compatibilityDate,
+					d1Databases: ['DB'],
+					assets: { directory: wrangler.assetsDirectory },
 					bindings: {
 						TEST_MIGRATIONS: await readD1Migrations('./migrations'),
 						ADMIN_TOKEN: 'test-admin-token',

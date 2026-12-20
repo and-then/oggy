@@ -27,12 +27,12 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && rm cloudflare.config.js",
 		"prepack": "npm run build",
-		"dev": "wrangler dev",
-		"start": "wrangler dev",
+		"dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local && cf dev",
+		"start": "cf dev",
 		"test": "vitest",
-		"cf-typegen": "wrangler types --strict-vars=false",
+		"cf-typegen": "cf workers types -o worker-configuration.d.ts",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p test"
 	},
 	"dependencies": {
@@ -42,8 +42,9 @@
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.8.19",
+		"cf": "^1.2.0",
 		"typescript": "^5.5.2",
 		"vitest": "~3.2.0",
-		"wrangler": "^4.52.1"
+		"wrangler": "^4.176.0"
 	}
 }
