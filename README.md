@@ -30,16 +30,25 @@ You need a Cloudflare account with R2 enabled, and Node.js 22.19 or later.
 npm create @and-then/oggy@latest my-oggy
 ```
 
-This creates the `my-oggy` repository and installs Oggy. It signs you in to Cloudflare if you aren't already, creates a D1 database named `oggy` (or reuses one with that name), and writes its ID into `cloudflare.config.ts` and `package.json`. Then it offers to deploy.
+This creates the `my-oggy` repository and installs Oggy. It doesn't touch your Cloudflare account.
 
 It also writes `.dev.vars` with two generated secrets. You sign in to the dashboard with `ADMIN_TOKEN`. `ENCRYPTION_KEY` encrypts the credentials of linked buckets, and they can't be decrypted without it, so keep it safe. `.dev.vars` is gitignored.
 
-### 2. Deploy
-
-If you didn't deploy during setup, deploy now. The secrets declared in `cloudflare.config.ts` must be set before a deploy succeeds, so the first deploy uploads them from `.dev.vars`:
+### 2. Create the database
 
 ```sh
 cd my-oggy
+npx cf auth login
+npx cf d1 create --name oggy
+```
+
+The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts` and in both scripts in `package.json`.
+
+### 3. Deploy
+
+The secrets declared in `cloudflare.config.ts` must be set before a deploy succeeds, so the first deploy uploads them from `.dev.vars`:
+
+```sh
 npm run deploy -- --secrets-file .dev.vars
 ```
 
@@ -49,7 +58,7 @@ Open `https://<your worker>/admin/` and sign in with your `ADMIN_TOKEN`. To serv
 
 At this point you can use linked buckets. To let Oggy create buckets itself, read on.
 
-### 3. Optional: managed buckets
+### 4. Optional: managed buckets
 
 A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`. To enable them:
 

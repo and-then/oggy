@@ -4,7 +4,7 @@ Oggy follows [semantic versioning](https://semver.org). Before 1.0, a minor vers
 
 ## Unreleased
 
-Set up a new deployment with `npm create @and-then/oggy@latest my-oggy`. It creates the repository, the D1 database and the secrets, and offers to deploy. The starter folder moved to [`create-oggy/template`](create-oggy/template).
+Set up a new deployment with `npm create @and-then/oggy@latest my-oggy`. It creates the repository, installs Oggy and generates the secrets. The starter folder moved to [`create-oggy/template`](create-oggy/template).
 
 The starter deploys with Cloudflare's `cf` CLI instead of Wrangler. Settings move from `wrangler.jsonc` to `cloudflare.config.ts`. Nothing changes in Oggy itself, and existing deployments keep working with Wrangler.
 
