@@ -2,6 +2,10 @@
 
 Oggy follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) may contain breaking changes; they're listed under **Upgrading** with what to do.
 
+## 0.3.1
+
+No changes to Oggy itself. `@and-then/create-oggy` is now published from GitHub Actions through trusted publishing, like `@and-then/oggy`, so it comes with provenance too.
+
 ## 0.3.0
 
 Set up a new deployment with `npm create @and-then/oggy@latest my-oggy`. It creates the repository, installs Oggy and generates the secrets. The starter folder moved to [`create-oggy/template`](create-oggy/template).
