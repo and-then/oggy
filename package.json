@@ -1,0 +1,26 @@
+{
+	"name": "oggy",
+	"version": "0.0.0",
+	"description": "Renders Open Graph images once and stores them in Cloudflare R2. Self-hosted on Cloudflare Workers.",
+	"license": "MIT",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"cf-typegen": "wrangler types --strict-vars=false",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p test"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.8.19",
+		"typescript": "^5.5.2",
+		"vitest": "~3.2.0",
+		"wrangler": "^4.52.1"
+	},
+	"dependencies": {
+		"aws4fetch": "^1.0.20",
+		"hono": "^5.0.3",
+		"workers-og": "^0.0.27"
+	}
+}

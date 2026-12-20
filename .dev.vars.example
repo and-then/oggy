@@ -1,0 +1,9 @@
+# Signs you in to the dashboard and the admin API.
+ADMIN_TOKEN=change-me
+# Encrypts linked buckets' credentials. 32 random bytes, base64: openssl rand -base64 32
+ENCRYPTION_KEY=
+
+# Only needed for managed buckets. See the README.
+CF_API_TOKEN=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
