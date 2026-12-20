@@ -16,9 +16,7 @@ if (!id) {
 }
 // A local database works with any ID, but a real one needs yours.
 if (id === PLACEHOLDER_ID && !args.includes('--local')) {
-	console.error(
-		`oggy-migrate: replace ${PLACEHOLDER_ID} in cloudflare.config.ts with the id that \`npx cf d1 create --name oggy\` printed.`,
-	);
+	console.error(`oggy-migrate: replace ${PLACEHOLDER_ID} in cloudflare.config.ts with the id that \`cf d1 create --name oggy\` printed.`);
 	process.exit(1);
 }
 

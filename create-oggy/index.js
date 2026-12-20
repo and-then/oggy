@@ -60,8 +60,8 @@ sign in to the dashboard with ADMIN_TOKEN, and keep ENCRYPTION_KEY safe, because
 
 Next:
   cd ${shownDir}
-  npx cf auth login
-  npx cf d1 create --name oggy
+  cf auth login
+  cf d1 create --name oggy
 
 Replace 00000000-0000-4000-8000-000000000000 in cloudflare.config.ts with the database ID it prints.
 Then deploy for the first time, which also uploads the secrets:

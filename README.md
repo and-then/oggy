@@ -20,7 +20,7 @@ crawler ──► https://<bucket's public domain>/<hash>.png   (served by R2)
 
 ## Setting it up
 
-Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings, so updating Oggy never conflicts with your configuration.
+Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings.
 
 You need a Cloudflare account with R2 enabled, and Node.js 22.19 or later.
 
@@ -30,19 +30,21 @@ You need a Cloudflare account with R2 enabled, and Node.js 22.19 or later.
 npm create @and-then/oggy@latest my-oggy
 ```
 
-This creates the `my-oggy` repository and installs Oggy. It doesn't touch your Cloudflare account.
+This creates the `my-oggy` repository, installs Oggy, and writes `.dev.vars` with two generated secrets:
 
-It also writes `.dev.vars` with two generated secrets. You sign in to the dashboard with `ADMIN_TOKEN`. `ENCRYPTION_KEY` encrypts the credentials of linked buckets, and they can't be decrypted without it, so keep it safe. `.dev.vars` is gitignored.
+- `ADMIN_TOKEN`: use it to sign in to the admin dashboard.
+- `ENCRYPTION_KEY`: encrypts the credentials of linked buckets.
+  - They can't be decrypted without it, so **keep this safe**!
 
 ### 2. Create the database
 
 ```sh
 cd my-oggy
-npx cf auth login
-npx cf d1 create --name oggy
+cf auth login
+cf d1 create --name oggy
 ```
 
-The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts`. That's the only place it goes: `npm run deploy` and `npm run dev` read it from there.
+The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts`.
 
 ### 3. Deploy
 
@@ -65,12 +67,12 @@ A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`.
 1. In `cloudflare.config.ts`, set `CF_ACCOUNT_ID` to your account ID.
 2. Create an API token (**My Profile → API Tokens → Create Token → Custom token**) with the permission **Account → Workers R2 Storage → Edit**, and save it:
    ```sh
-   npx cf workers secrets update CF_API_TOKEN --worker oggy --type secret_text
+   cf workers secrets update CF_API_TOKEN --worker oggy --type secret_text
    ```
 3. Create an R2 API token (**R2 → Manage API tokens → Create API token**) with **Object Read & Write** on all buckets. Save its S3 credentials:
    ```sh
-   npx cf workers secrets update R2_ACCESS_KEY_ID --worker oggy --type secret_text
-   npx cf workers secrets update R2_SECRET_ACCESS_KEY --worker oggy --type secret_text
+   cf workers secrets update R2_ACCESS_KEY_ID --worker oggy --type secret_text
+   cf workers secrets update R2_SECRET_ACCESS_KEY --worker oggy --type secret_text
    ```
 4. Choose how managed buckets are served:
    - **Your own domain (recommended).** Set `MANAGED_DOMAIN` to a domain on a zone in your account, such as `images.example.com`, and set `CF_ZONE_ID` to that zone's ID. A project with the slug `blog` is then served from `blog.images.example.com`.
