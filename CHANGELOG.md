@@ -2,6 +2,10 @@
 
 Oggy follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) may contain breaking changes; they're listed under **Upgrading** with what to do.
 
+## 0.1.1
+
+No changes to Oggy itself. This is the first release published from GitHub Actions through trusted publishing, so it comes with provenance: a signed record of the commit and workflow that built it.
+
 ## 0.1.0
 
 The first release.
