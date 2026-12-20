@@ -25,4 +25,4 @@ jobs:
           cp -R starter "$RUNNER_TEMP/starter"
           cd "$RUNNER_TEMP/starter"
           npm install "$RUNNER_TEMP"/and-then-oggy-*.tgz
-          npx wrangler deploy --dry-run --outdir dist
+          npx cf deploy --dry-run

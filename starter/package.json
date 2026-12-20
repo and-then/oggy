@@ -1,14 +1,16 @@
 {
 	"name": "my-oggy",
 	"private": true,
+	"type": "module",
 	"scripts": {
-		"deploy": "wrangler d1 migrations apply oggy --remote && wrangler deploy",
-		"dev": "wrangler d1 migrations apply oggy --local && wrangler dev"
+		"deploy": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --dir node_modules/@and-then/oggy/migrations && cf deploy",
+		"dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --dir node_modules/@and-then/oggy/migrations --local && cf dev"
 	},
 	"dependencies": {
 		"@and-then/oggy": "^0.1.0"
 	},
 	"devDependencies": {
-		"wrangler": "^4.52.1"
+		"cf": "^1.2.0",
+		"wrangler": "^4.176.0"
 	}
 }
