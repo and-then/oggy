@@ -1,0 +1,7 @@
+# Opens a pull request when a new version of Oggy (or Wrangler) is released.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly

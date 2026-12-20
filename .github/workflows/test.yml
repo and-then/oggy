@@ -17,3 +17,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test -- --run
+
+      # Installs the package the way a user would, into a copy of the starter, and builds it for deploy.
+      - name: Check the package works in the starter
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          cp -R starter "$RUNNER_TEMP/starter"
+          cd "$RUNNER_TEMP/starter"
+          npm install "$RUNNER_TEMP"/and-then-oggy-*.tgz
+          npx wrangler deploy --dry-run --outdir dist

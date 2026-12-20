@@ -1,0 +1,14 @@
+{
+	"name": "my-oggy",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler d1 migrations apply oggy --remote && wrangler deploy",
+		"dev": "wrangler d1 migrations apply oggy --local && wrangler dev"
+	},
+	"dependencies": {
+		"@and-then/oggy": "^0.1.0"
+	},
+	"devDependencies": {
+		"wrangler": "^4.52.1"
+	}
+}

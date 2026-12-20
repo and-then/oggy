@@ -1,26 +1,49 @@
 {
-	"name": "oggy",
-	"version": "0.0.0",
+	"name": "@and-then/oggy",
+	"version": "0.1.0",
 	"description": "Renders Open Graph images once and stores them in Cloudflare R2. Self-hosted on Cloudflare Workers.",
 	"license": "MIT",
-	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/and-then/oggy.git"
+	},
+	"keywords": [
+		"open-graph",
+		"og-image",
+		"cloudflare-workers",
+		"r2",
+		"satori"
+	],
+	"type": "module",
+	"files": [
+		"dist",
+		"public",
+		"migrations"
+	],
+	"exports": {
+		".": "./dist/index.js"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
-		"deploy": "wrangler deploy",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"prepack": "npm run build",
 		"dev": "wrangler dev",
 		"start": "wrangler dev",
 		"test": "vitest",
 		"cf-typegen": "wrangler types --strict-vars=false",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p test"
 	},
+	"dependencies": {
+		"aws4fetch": "^1.0.20",
+		"hono": "^5.0.3",
+		"workers-og": "^0.0.27"
+	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.8.19",
 		"typescript": "^5.5.2",
 		"vitest": "~3.2.0",
 		"wrangler": "^4.52.1"
-	},
-	"dependencies": {
-		"aws4fetch": "^1.0.20",
-		"hono": "^5.0.3",
-		"workers-og": "^0.0.27"
 	}
 }

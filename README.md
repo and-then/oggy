@@ -20,22 +20,21 @@ crawler ──► https://<bucket's public domain>/<hash>.png   (served by R2)
 
 ## Setting it up
 
+Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings, so updating Oggy never conflicts with your configuration. The [`starter`](starter) folder is that repository.
+
 You need a Cloudflare account with R2 enabled, and Node.js 20 or later.
 
-### 1. Install and create the database
+### 1. Create your repository and database
 
 ```sh
-git clone <this repository> oggy && cd oggy
-npm install
+git clone --depth 1 https://github.com/and-then/oggy.git /tmp/oggy
+cp -R /tmp/oggy/starter my-oggy && cd my-oggy
+git init && npm install
 npx wrangler login
 npx wrangler d1 create oggy
 ```
 
-Copy the `database_id` that the last command prints into `wrangler.jsonc`. Then create the tables:
-
-```sh
-npx wrangler d1 migrations apply oggy --remote
-```
+Copy the `database_id` that the last command prints into `wrangler.jsonc`.
 
 ### 2. Set the secrets
 
@@ -49,8 +48,10 @@ Keep `ENCRYPTION_KEY` safe. Oggy uses it to encrypt the credentials of linked bu
 ### 3. Deploy
 
 ```sh
-npx wrangler deploy
+npm run deploy
 ```
+
+This creates the database tables the first time, then deploys. Wrangler asks you to confirm the migration.
 
 Open `https://<your worker>/admin/` and sign in with your `ADMIN_TOKEN`. To serve Oggy from your own domain, uncomment `routes` in `wrangler.jsonc`.
 
@@ -74,6 +75,15 @@ A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`.
    - **Your own domain (recommended).** Set `MANAGED_DOMAIN` to a domain on a zone in your account, such as `images.example.com`, and set `CF_ZONE_ID` to that zone's ID. A project with the slug `blog` is then served from `blog.images.example.com`.
    - **r2.dev.** Leave `MANAGED_DOMAIN` empty and Oggy uses each bucket's `r2.dev` URL. Cloudflare rate-limits these URLs, so use them for testing only.
 5. Deploy again.
+
+## Updating
+
+New versions of Oggy are published to npm and listed in the [changelog](CHANGELOG.md).
+
+- **With Dependabot.** The starter includes a Dependabot configuration, so if your repository is on GitHub you get a pull request for each new version, with its changelog. Merge it and run `npm run deploy`.
+- **By hand.** Run `npm install @and-then/oggy@latest`, then `npm run deploy`.
+
+`npm run deploy` always applies new database migrations before deploying, so updates need no other steps unless the changelog says so under **Upgrading**. Before 1.0, `^0.1.0` in `package.json` only allows patch releases (0.1.x); a new minor version needs an explicit update, because it may change things.
 
 ## Cloudflare plan and costs
 
@@ -147,9 +157,12 @@ Every admin request needs `Authorization: Bearer <ADMIN_TOKEN>`.
 
 Deleting a project revokes its keys. Oggy never deletes a bucket: delete those yourself.
 
-## Development
+## Developing Oggy
+
+This repository is the package. To work on it:
 
 ```sh
+npm install
 cp .dev.vars.example .dev.vars   # then fill in at least ADMIN_TOKEN
 npx wrangler d1 migrations apply oggy --local
 npm run dev                      # http://localhost:8787/admin/
@@ -157,7 +170,14 @@ npm test
 npm run typecheck
 ```
 
-Rendering needs internet access, because the font comes from Google Fonts. The tests mock all other outgoing requests.
+Rendering needs internet access, because the font comes from Google Fonts. The tests mock all other outgoing requests. CI also packs the package, installs it into a copy of the starter and builds that for deploy.
+
+### Releasing
+
+1. Update `version` in `package.json` and add the release to `CHANGELOG.md`, with an **Upgrading** section if users need to do anything.
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`.
+
+The release workflow runs the tests and publishes to npm. It needs an npm token with publish rights in the repository secret `NPM_TOKEN`.
 
 ## License
 
