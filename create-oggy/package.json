@@ -1,0 +1,25 @@
+{
+	"name": "@and-then/create-oggy",
+	"version": "0.2.0",
+	"description": "Sets up your own deployment of Oggy: npm create @and-then/oggy@latest",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/and-then/oggy.git",
+		"directory": "create-oggy"
+	},
+	"type": "module",
+	"bin": {
+		"create-oggy": "index.js"
+	},
+	"files": [
+		"index.js",
+		"template"
+	],
+	"engines": {
+		"node": ">=22.19"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

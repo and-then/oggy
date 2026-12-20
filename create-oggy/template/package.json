@@ -1,0 +1,13 @@
+{
+	"name": "my-oggy",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "oggy-migrate && cf deploy",
+		"dev": "oggy-migrate --local && cf dev"
+	},
+	"devDependencies": {
+		"cf": "^1.2.0",
+		"wrangler": "^4.176.0"
+	}
+}

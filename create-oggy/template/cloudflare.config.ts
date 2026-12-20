@@ -17,7 +17,7 @@ export default defineConfig({
 		env: {
 			DB: bindings.d1({
 				name: 'oggy',
-				// Replace with the id that `npx cf d1 create --name oggy` prints, here and in package.json.
+				// Replace with the id that `cf d1 create --name oggy` prints. `npm run deploy` reads it from here.
 				id: '00000000-0000-4000-8000-000000000000',
 			}),
 			// Only needed for managed buckets (buckets Oggy creates for you).
@@ -28,7 +28,7 @@ export default defineConfig({
 			MANAGED_DOMAIN: bindings.text(''),
 			// The ID of the zone MANAGED_DOMAIN belongs to. Needed when MANAGED_DOMAIN is set.
 			CF_ZONE_ID: bindings.text(''),
-			// Secrets: set them with `npx cf workers secrets update <NAME> --worker oggy --type secret_text`,
+			// Secrets: set them with `cf workers secrets update <NAME> --worker oggy --type secret_text`,
 			// and locally in .dev.vars. Declared secrets must be set before a deploy succeeds.
 			ADMIN_TOKEN: bindings.secret(),
 			ENCRYPTION_KEY: bindings.secret(),

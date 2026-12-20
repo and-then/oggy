@@ -25,6 +25,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test -- --run
-      - name: Check the tag matches package.json
-        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - name: Check the tag matches both packages' versions
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          test "v$(node -p 'require("./create-oggy/package.json").version')" = "$GITHUB_REF_NAME"
       - run: npm stage publish
+      # @and-then/create-oggy, which `npm create @and-then/oggy` runs. It installs the @and-then/oggy of the same version.
+      - run: npm stage publish
+        working-directory: create-oggy

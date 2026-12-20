@@ -17,12 +17,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test -- --run
+      - run: node --check create-oggy/index.js
 
-      # Installs the package the way a user would, into a copy of the starter, and builds it for deploy.
-      - name: Check the package works in the starter
+      # Installs the package the way a user would, into a copy of the create-oggy template, migrates a local database and builds it for deploy.
+      - name: Check the package works in the template
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"
-          cp -R starter "$RUNNER_TEMP/starter"
-          cd "$RUNNER_TEMP/starter"
+          cp -R create-oggy/template "$RUNNER_TEMP/my-oggy"
+          cd "$RUNNER_TEMP/my-oggy"
           npm install "$RUNNER_TEMP"/and-then-oggy-*.tgz
+          npx oggy-migrate --local
           npx cf deploy --dry-run
