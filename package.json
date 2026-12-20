@@ -28,11 +28,12 @@
 	},
 	"scripts": {
 		"build": "rm -rf dist && tsc -p tsconfig.build.json && rm cloudflare.config.js",
+		"prepare": "cf workers types",
 		"prepack": "npm run build",
 		"dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local && cf dev",
 		"start": "cf dev",
 		"test": "vitest",
-		"cf-typegen": "cf workers types -o worker-configuration.d.ts",
+		"cf-typegen": "cf workers types",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p test"
 	},
 	"dependencies": {
