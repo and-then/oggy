@@ -4,155 +4,545 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
+		<meta name="color-scheme" content="light dark" />
 		<title>Oggy</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23c98408'/><circle cx='12' cy='16' r='5' fill='none' stroke='white' stroke-width='3'/><circle cx='22' cy='16' r='3' fill='white'/></svg>"
+		/>
 		<style>
 			:root {
-				--bg: #faf8f3;
+				--bg: #f7f4ee;
 				--panel: #fff;
+				--sunken: #f3efe7;
 				--text: #1d1b16;
 				--muted: #6b665c;
-				--line: #e4ded2;
+				--faint: #9a9488;
+				--line: #e7e1d5;
+				--line-strong: #d4ccbc;
 				--accent: #c98408;
+				--accent-soft: #fdf3dc;
+				--accent-text: #8a5a00;
+				--ok: #2f7d4f;
+				--ok-soft: #e5f2e9;
 				--danger: #b3261e;
-				font: 15px/1.5 system-ui, sans-serif;
+				--danger-soft: #fbeceb;
+				--shadow: 0 1px 2px rgb(29 27 22 / 0.04), 0 2px 8px rgb(29 27 22 / 0.04);
+				--shadow-lg: 0 12px 40px rgb(29 27 22 / 0.18);
+				--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+				font: 14.5px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
 				color: var(--text);
 				background: var(--bg);
+				-webkit-font-smoothing: antialiased;
 			}
-			body { margin: 0; }
-			header { display: flex; align-items: center; gap: 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
-			header strong { font-size: 18px; }
-			header nav { display: flex; gap: 4px; flex: 1; }
-			main { max-width: 1100px; margin: 0 auto; padding: 24px; }
-			h1 { font-size: 22px; margin: 0 0 16px; }
-			h2 { font-size: 16px; margin: 0 0 12px; }
-			section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
-			table { width: 100%; border-collapse: collapse; }
-			th, td { text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-			th { font-weight: 600; color: var(--muted); font-size: 13px; }
-			tr:last-child td { border-bottom: 0; }
-			form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-			label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-			input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--text); }
-			textarea { font-family: ui-monospace, monospace; font-size: 13px; width: 100%; box-sizing: border-box; }
-			button, .tab { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; color: var(--text); text-decoration: none; }
-			button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-			button.danger { color: var(--danger); }
-			.tab[aria-current='page'] { background: var(--text); color: #fff; border-color: var(--text); }
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--bg: #141310;
+					--panel: #1c1a16;
+					--sunken: #24211c;
+					--text: #eeeae1;
+					--muted: #a39d90;
+					--faint: #7a7468;
+					--line: #2f2b25;
+					--line-strong: #423d34;
+					--accent: #e3a02a;
+					--accent-soft: #3a2d14;
+					--accent-text: #f0bd5e;
+					--ok: #6cc08d;
+					--ok-soft: #1d3326;
+					--danger: #f08a80;
+					--danger-soft: #3d1f1c;
+					--shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+					--shadow-lg: 0 12px 40px rgb(0 0 0 / 0.5);
+				}
+			}
+
+			* { box-sizing: border-box; }
+			body { margin: 0; min-height: 100vh; }
 			a { color: inherit; }
-			code { font-family: ui-monospace, monospace; font-size: 13px; background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+			h1 { font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; margin: 0; }
+			h2 { font-size: 15px; margin: 0; }
+			p { margin: 0; }
+			code { font-family: var(--mono); font-size: 0.88em; background: var(--sunken); padding: 1px 5px; border-radius: 4px; }
 			.muted { color: var(--muted); }
-			.row { display: flex; gap: 16px; flex-wrap: wrap; }
-			.row > * { flex: 1; min-width: 300px; }
-			.secret { padding: 12px; border: 1px solid var(--accent); border-radius: 6px; background: #fff8e8; margin-top: 12px; word-break: break-all; }
-			#error { display: none; position: fixed; bottom: 16px; right: 16px; max-width: 420px; padding: 12px 16px; background: var(--danger); color: #fff; border-radius: 6px; }
-			#preview { width: 100%; aspect-ratio: 1200 / 630; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); object-fit: contain; }
-			details summary { cursor: pointer; color: var(--muted); }
-			details ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+			.small { font-size: 13px; }
+			[hidden] { display: none !important; }
+
+			/* Shell */
+
+			.topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--panel) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+			.topbar-inner { display: flex; align-items: center; gap: 28px; max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 56px; }
+			.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; text-decoration: none; }
+			.logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); }
+			.topbar nav { display: flex; gap: 2px; flex: 1; height: 100%; }
+			.topbar nav a { display: flex; align-items: center; padding: 0 12px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+			.topbar nav a:hover { color: var(--text); }
+			.topbar nav a[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
+			body.signed-out .topbar nav, body.signed-out #logout { display: none; }
+			main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+			@media (max-width: 560px) {
+				.topbar-inner { gap: 12px; padding: 0 16px; }
+				.brand .wordmark { display: none; }
+				main { padding: 24px 16px 64px; }
+				.card-head, .card-body { padding-left: 16px; padding-right: 16px; }
+			}
+
+			#bar { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 20; overflow: hidden; opacity: 0; transition: opacity 0.2s; }
+			#bar::after { content: ''; position: absolute; inset: 0; width: 40%; background: var(--accent); animation: bar 1s ease-in-out infinite; }
+			body.loading #bar { opacity: 1; transition-delay: 0.15s; }
+			@keyframes bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+			/* Page structure */
+
+			.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+			.page-head .sub { color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+			.crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 13px; margin-bottom: 8px; }
+			.crumb:hover { color: var(--text); }
+			.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 20px; }
+			.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px 0; }
+			.card-head p { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+			.card-body { padding: 16px 22px 22px; }
+			.card.danger-zone { border-color: color-mix(in srgb, var(--danger) 30%, var(--line)); }
+			.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+			@media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+
+			/* Controls */
+
+			.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+			.field .hint { font-weight: 400; color: var(--muted); }
+			.fields { display: grid; gap: 14px; }
+			.fields.two { grid-template-columns: 1fr 1fr; }
+			@media (max-width: 640px) { .fields.two { grid-template-columns: 1fr; } }
+			.inline { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+			.inline .field { flex: 1; min-width: 180px; }
+			input, select, textarea { font: inherit; font-weight: 400; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--text); width: 100%; transition: border-color 0.15s, box-shadow 0.15s; }
+			input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+			input:disabled, select:disabled, textarea:disabled { opacity: 0.6; }
+			textarea { font-family: var(--mono); font-size: 13px; line-height: 1.6; resize: vertical; tab-size: 2; }
+			.code-editor { min-height: 340px; background: var(--sunken); }
+
+			button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-weight: 500; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background 0.15s, border-color 0.15s, opacity 0.15s; }
+			button:hover, .button:hover { background: var(--sunken); }
+			button:focus-visible, .button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+			button:disabled { cursor: default; opacity: 0.55; }
+			button.busy { opacity: 1; cursor: progress; }
+			.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+			.primary:hover { background: color-mix(in srgb, var(--text) 85%, var(--bg)); }
+			.danger { color: var(--danger); }
+			.danger:hover { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+			.danger.solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+			.danger.solid:hover { background: color-mix(in srgb, var(--danger) 85%, black); }
+			.ghost { border-color: transparent; background: transparent; }
+			.sm { padding: 4px 10px; font-size: 13px; }
+			.spinner { width: 14px; height: 14px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+			.spinner.lg { width: 20px; height: 20px; color: var(--accent); }
+			@keyframes spin { to { transform: rotate(360deg); } }
+
+			.segmented { display: inline-flex; padding: 3px; background: var(--sunken); border-radius: 9px; gap: 2px; margin-bottom: 16px; }
+			.segmented button { border: 0; background: transparent; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+			.segmented button[aria-selected='true'] { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+
+			/* Bits */
+
+			.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--sunken); color: var(--muted); white-space: nowrap; }
+			.badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+			.badge.ok { background: var(--ok-soft); color: var(--ok); }
+			.badge.warn { background: var(--accent-soft); color: var(--accent-text); }
+			.badge.plain::before { display: none; }
+			.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+			.chip { font-family: var(--mono); font-size: 12px; padding: 1px 7px; border-radius: 5px; background: var(--sunken); color: var(--muted); }
+
+			.table-wrap { overflow-x: auto; }
+			table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+			th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); }
+			td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+			tr:last-child td { border-bottom: 0; }
+			td:last-child, th:last-child { text-align: right; padding-right: 0; }
+			tr.revoked td { color: var(--faint); }
+			tr.revoked code { text-decoration: line-through; }
+
+			dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; font-size: 14px; }
+			dl.facts dt { color: var(--muted); }
+			dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+			.callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); margin-bottom: 16px; }
+			.callout.neutral { background: var(--sunken); border-color: var(--line); }
+			.callout .body { flex: 1; min-width: 0; display: grid; gap: 8px; }
+			.secret-row { display: flex; gap: 8px; }
+			.secret-row input { font-family: var(--mono); font-size: 13px; background: var(--panel); }
+
+			.progress { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 10px; background: var(--sunken); border: 1px solid var(--line); margin-top: 16px; }
+			.progress ol { margin: 6px 0 6px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+			.progress .elapsed { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; }
+
+			pre.code { position: relative; margin: 0; padding: 16px 18px; background: #1d1b16; border: 1px solid var(--line); color: #e9e4d8; border-radius: 10px; font: 13px/1.65 var(--mono); overflow-x: auto; }
+			pre.code .c { color: #9a9488; }
+			pre.code .s { color: #f0bd5e; }
+			.code-wrap { position: relative; }
+			.code-wrap .copy-float { position: absolute; top: 10px; right: 10px; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.12); color: #e9e4d8; }
+			.code-wrap .copy-float:hover { background: rgb(255 255 255 / 0.16); }
+
+			.frame { position: relative; aspect-ratio: 1200 / 630; border-radius: 10px; overflow: hidden; background: var(--sunken) repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line); }
+			.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s; }
+			.frame img:not([src]) { opacity: 0; }
+			.frame .overlay { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-size: 12px; border-radius: 999px; background: rgb(0 0 0 / 0.6); color: #fff; opacity: 0; transition: opacity 0.15s; }
+			.frame.rendering .overlay { opacity: 1; }
+			.frame.rendering .overlay .spinner { width: 11px; height: 11px; }
+			.frame-error { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 13px; font-family: var(--mono); white-space: pre-wrap; }
+
+			.swatch-input { position: relative; }
+			.swatch-input input { padding-left: 34px; }
+			.swatch-input .swatch { position: absolute; left: 9px; top: 50%; translate: 0 -50%; width: 17px; height: 17px; border-radius: 5px; border: 1px solid rgb(0 0 0 / 0.15); }
+
+			.empty { text-align: center; padding: 56px 24px; }
+			.empty .art { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); margin-bottom: 14px; }
+			.empty h2 { font-size: 17px; margin-bottom: 4px; }
+			.empty p { color: var(--muted); max-width: 380px; margin: 0 auto 18px; }
+
+			/* Project + template grids */
+
+			.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+			.tile { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+			a.tile:hover { border-color: var(--line-strong); box-shadow: 0 4px 16px rgb(29 27 22 / 0.08); transform: translateY(-1px); }
+			.tile .frame { border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
+			.tile-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+			.tile-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+			.tile-title strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.tile-meta { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+
+			.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; margin: 0 0 20px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+			.steps li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; }
+			.steps li + li { border-left: 1px solid var(--line); }
+			.steps .n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); font-size: 12px; font-weight: 600; color: var(--muted); }
+			.steps .done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+			.steps .current .n { border-color: var(--accent); color: var(--accent-text); }
+			.steps strong { display: block; font-size: 13.5px; }
+			.steps .done strong { color: var(--muted); }
+			.steps span.small { color: var(--muted); }
+			@media (max-width: 720px) { .steps { grid-template-columns: 1fr; } .steps li + li { border-left: 0; border-top: 1px solid var(--line); } }
+
+			.editor-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+			.editor-layout .sticky { position: sticky; top: 76px; }
+			@media (max-width: 900px) { .editor-layout { grid-template-columns: 1fr; } .editor-layout .sticky { position: static; } }
+			.kbd { font-family: var(--mono); font-size: 11.5px; padding: 1px 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; color: var(--muted); }
+			.dirty-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+			details.help { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; }
+			details.help summary { cursor: pointer; color: var(--muted); font-size: 13.5px; font-weight: 500; }
+			details.help ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: grid; gap: 4px; }
+
+			/* Sign in */
+
+			.signin { max-width: 380px; margin: 10vh auto 0; }
+			.signin .card-body { padding: 28px; display: grid; gap: 18px; }
+			.signin .logo { width: 40px; height: 40px; border-radius: 11px; }
+			.signin .logo svg { width: 24px; height: 24px; }
+			.form-error { color: var(--danger); font-size: 13px; }
+
+			/* Dialogs and toasts */
+
+			dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; width: min(440px, calc(100vw - 32px)); background: var(--panel); color: var(--text); box-shadow: var(--shadow-lg); }
+			dialog::backdrop { background: rgb(20 19 16 / 0.4); backdrop-filter: blur(2px); }
+			dialog[open] { animation: pop 0.16s ease-out; }
+			@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+			dialog form { padding: 22px; display: grid; gap: 16px; }
+			dialog h2 { font-size: 17px; }
+			dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+			#toasts { position: fixed; bottom: 20px; right: 20px; z-index: 30; display: grid; gap: 8px; width: min(380px, calc(100vw - 40px)); }
+			.toast { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg); font-size: 14px; cursor: pointer; animation: pop 0.2s ease-out; }
+			.toast.error { background: var(--danger); color: #fff; }
+			.toast svg { flex: none; margin-top: 2px; }
+			.toast.ok svg { color: #6cc08d; }
 		</style>
 	</head>
 	<body>
-		<header>
-			<strong>Oggy</strong>
-			<nav>
-				<a class="tab" href="#/projects">Projects</a>
-				<a class="tab" href="#/templates">Templates</a>
-			</nav>
-			<button id="logout">Sign out</button>
+		<div id="bar"></div>
+		<header class="topbar">
+			<div class="topbar-inner">
+				<a class="brand" href="#/projects"><span class="logo"><svg width="16" height="16" viewBox="0 0 32 32"><circle cx="12" cy="16" r="6" fill="none" stroke="white" stroke-width="3.5" /><circle cx="24" cy="16" r="3.5" fill="white" /></svg></span><span class="wordmark">Oggy</span></a>
+				<nav>
+					<a href="#/projects">Projects</a>
+					<a href="#/templates">Templates</a>
+				</nav>
+				<button id="logout" class="ghost sm">Sign out</button>
+			</div>
 		</header>
 		<main id="app"></main>
-		<div id="error" role="alert"></div>
+		<div id="toasts" aria-live="polite"></div>
 
 		<script type="module">
 			const app = document.getElementById('app');
 
 			// Escapes text for use in the template strings below.
 			const h = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-			const date = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 
-			function token() {
-				let value = sessionStorage.getItem('oggy-admin-token');
-				if (!value) {
-					value = prompt('Admin token');
-					if (value) sessionStorage.setItem('oggy-admin-token', value);
-				}
-				return value;
+			const svg = (paths, size = 16) =>
+				`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+			const icons = {
+				plus: svg('<path d="M12 5v14M5 12h14"/>'),
+				back: svg('<path d="M15 18l-6-6 6-6"/>', 14),
+				copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', 14),
+				check: svg('<path d="M20 6L9 17l-5-5"/>', 14),
+				alert: svg('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'),
+				folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 24),
+				image: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>', 24),
+				external: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 13),
+			};
+
+			const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+			function ago(iso) {
+				if (!iso) return '<span class="muted">Never</span>';
+				const seconds = (new Date(iso) - Date.now()) / 1000;
+				const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+				const [unit, size] = units.find(([, n]) => Math.abs(seconds) >= n) ?? [];
+				const text = unit ? rtf.format(Math.round(seconds / size), unit) : 'just now';
+				return `<time datetime="${h(iso)}" title="${h(new Date(iso).toLocaleString())}">${h(text)}</time>`;
 			}
 
-			async function api(method, path, body) {
+			const SAMPLES = { title: 'Hello from Oggy', subtitle: 'Open Graph images, rendered once' };
+			const sample = (name) => SAMPLES[name] ?? name[0].toUpperCase() + name.slice(1).replace(/_/g, ' ');
+
+			// API
+
+			const TOKEN_KEY = 'oggy-admin-token';
+
+			async function api(method, path, body, token = sessionStorage.getItem(TOKEN_KEY)) {
 				const response = await fetch(`/admin/api${path}`, {
 					method,
-					headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
+					headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
 					body: body === undefined ? undefined : JSON.stringify(body),
 				});
 				if (response.status === 401) {
-					sessionStorage.removeItem('oggy-admin-token');
-					throw new Error('Wrong admin token. Reload to try again.');
+					sessionStorage.removeItem(TOKEN_KEY);
+					signInPage('That token didn’t work. Sign in again.');
+					throw Object.assign(new Error('Signed out'), { signedOut: true });
 				}
 				if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? `HTTP ${response.status}`);
 				if (response.status === 204) return null;
 				return response.headers.get('Content-Type')?.includes('json') ? response.json() : response.blob();
 			}
 
-			function showError(err) {
-				const el = document.getElementById('error');
-				el.textContent = err.message ?? String(err);
-				el.style.display = 'block';
-				clearTimeout(showError.timer);
-				showError.timer = setTimeout(() => (el.style.display = 'none'), 6000);
+			// Feedback: toasts, busy buttons and confirmation dialogs
+
+			function toast(message, kind = 'ok') {
+				const el = document.createElement('div');
+				el.className = `toast ${kind}`;
+				el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+				el.innerHTML = `${kind === 'error' ? icons.alert : svg('<path d="M20 6L9 17l-5-5"/>')}<span>${h(message)}</span>`;
+				el.onclick = () => el.remove();
+				document.getElementById('toasts').append(el);
+				setTimeout(() => el.remove(), kind === 'error' ? 8000 : 3500);
 			}
+
+			const fail = (err) => err.signedOut || toast(err.message ?? String(err), 'error');
 
 			const formData = (form) => Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== ''));
 
-			// Runs an action for a form or button and re-renders the current page afterwards.
-			async function act(fn) {
+			// Runs an action from a button: disables its form, shows a spinner and the busy label on the button,
+			// then re-renders the page. On failure the form comes back as it was, so nothing typed is lost.
+			async function act(button, fn, { busy = 'Saving…', done } = {}) {
+				const controls = button.form ? [...button.form.elements] : [button];
+				const wasDisabled = controls.map((el) => el.disabled);
+				const label = button.innerHTML;
+				// Start first: fn reads the form before its first await, and FormData skips disabled fields.
+				const pending = fn();
+				controls.forEach((el) => (el.disabled = true));
+				button.classList.add('busy');
+				button.innerHTML = `<span class="spinner"></span>${h(busy)}`;
 				try {
-					await fn();
+					await pending;
+					if (done) toast(done);
 					await route();
 				} catch (err) {
-					showError(err);
+					fail(err);
+					controls.forEach((el, i) => (el.disabled = wasDisabled[i]));
+					button.classList.remove('busy');
+					button.innerHTML = label;
 				}
 			}
 
+			function confirmDialog({ title, body, confirm, danger = true }) {
+				const dialog = document.createElement('dialog');
+				dialog.innerHTML = `<form method="dialog">
+					<h2>${h(title)}</h2>
+					<p class="muted">${body}</p>
+					<div class="actions">
+						<button value="cancel" autofocus>Cancel</button>
+						<button value="ok" class="${danger ? 'danger solid' : 'primary'}">${h(confirm)}</button>
+					</div>
+				</form>`;
+				document.body.append(dialog);
+				dialog.showModal();
+				return new Promise((resolve) => {
+					dialog.onclose = () => {
+						resolve(dialog.returnValue === 'ok');
+						dialog.remove();
+					};
+				});
+			}
+
+			function copyButton(button, text) {
+				button.onclick = async () => {
+					await navigator.clipboard.writeText(text);
+					const label = button.innerHTML;
+					button.innerHTML = `${icons.check} Copied`;
+					setTimeout(() => (button.innerHTML = label), 1600);
+				};
+			}
+
+			// Renders a template to an <img> inside a .frame, debounced, with a "Rendering" badge while it works.
+			// Returns a function to call with new preview input; errors show under the frame instead of as toasts.
+			function previewer(frame) {
+				const img = frame.querySelector('img');
+				const error = frame.nextElementSibling;
+				let timer, latest = 0;
+				return (body) => {
+					clearTimeout(timer);
+					frame.classList.add('rendering');
+					timer = setTimeout(async () => {
+						const run = ++latest;
+						try {
+							const png = await api('POST', '/preview', body);
+							if (run !== latest) return;
+							URL.revokeObjectURL(img.src);
+							img.src = URL.createObjectURL(png);
+							error.hidden = true;
+						} catch (err) {
+							if (run !== latest || err.signedOut) return;
+							error.textContent = err.message;
+							error.hidden = false;
+						} finally {
+							if (run === latest) frame.classList.remove('rendering');
+						}
+					}, 350);
+				};
+			}
+
+			const frame = (alt) => `<div class="frame"><img alt="${h(alt)}" /><span class="overlay"><span class="spinner"></span>Rendering</span></div>`;
+
 			// Pages
 
-			async function projectsPage() {
-				const { projects } = await api('GET', '/projects');
+			function signInPage(message = '') {
+				document.body.classList.add('signed-out');
 				app.innerHTML = `
-					<h1>Projects</h1>
-					<section>
-						${
-							projects.length
-								? `<table>
-									<tr><th>Name</th><th>Slug</th><th>Template</th><th>Storage</th></tr>
-									${projects
-										.map(
-											(p) => `<tr>
-												<td><a href="#/projects/${h(p.id)}">${h(p.name)}</a></td>
-												<td><code>${h(p.slug)}</code></td>
-												<td><code>${h(p.template_id)}</code></td>
-												<td>${p.storage_mode ? `${h(p.storage_mode)} · ${h(p.public_base_url)}` : '<span class="muted">not set up</span>'}</td>
-											</tr>`,
-										)
-										.join('')}
-								</table>`
-								: '<p class="muted">No projects yet.</p>'
-						}
-					</section>
-					<section>
-						<h2>New project</h2>
-						<form id="create">
-							<label>Name <input name="name" required /></label>
-							<label>Slug <input name="slug" required pattern="[a-z0-9][a-z0-9\\-]*[a-z0-9]" placeholder="my-site" /></label>
-							<button class="primary">Create</button>
-						</form>
-					</section>`;
+					<div class="signin">
+						<section class="card">
+							<form class="card-body" id="signin">
+								<span class="logo">${document.querySelector('.logo').innerHTML}</span>
+								<div>
+									<h1 style="font-size: 20px">Sign in to Oggy</h1>
+									<p class="muted" style="margin-top: 4px">Use the <code>ADMIN_TOKEN</code> you set for this Worker.</p>
+								</div>
+								<label class="field">Admin token
+									<input name="token" type="password" required autocomplete="current-password" autofocus />
+								</label>
+								<p class="form-error" ${message ? '' : 'hidden'}>${h(message)}</p>
+								<button class="primary">Sign in</button>
+							</form>
+						</section>
+					</div>`;
 
-				app.querySelector('#create').onsubmit = (e) => {
+				const form = app.querySelector('#signin');
+				form.onsubmit = async (e) => {
 					e.preventDefault();
-					act(async () => {
-						const { project } = await api('POST', '/projects', formData(e.target));
+					const button = form.querySelector('button');
+					const error = form.querySelector('.form-error');
+					const token = form.elements.token.value;
+					button.disabled = true;
+					button.innerHTML = '<span class="spinner"></span>Signing in…';
+					const response = await fetch('/admin/api/config', { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+					if (response?.ok) {
+						sessionStorage.setItem(TOKEN_KEY, token);
+						document.body.classList.remove('signed-out');
+						return route();
+					}
+					error.textContent = response?.status === 401 ? 'That token isn’t right.' : 'Couldn’t reach Oggy. Try again.';
+					error.hidden = false;
+					button.disabled = false;
+					button.textContent = 'Sign in';
+					form.elements.token.select();
+				};
+			}
+
+			async function projectsPage() {
+				const [{ projects }, templates] = await Promise.all([api('GET', '/projects'), api('GET', '/templates')]);
+				const templateName = (id) => [...templates.builtin, ...templates.custom].find((t) => t.id === id)?.name ?? id;
+
+				app.innerHTML = `
+					<div class="page-head">
+						<div>
+							<h1>Projects</h1>
+							<p class="sub">Each project has its own storage, API keys and template.</p>
+						</div>
+						${projects.length ? `<button class="primary" id="new">${icons.plus}New project</button>` : ''}
+					</div>
+					${
+						projects.length
+							? `<div class="grid">
+								${projects
+									.map(
+										(p) => `<a class="tile" href="#/projects/${h(p.id)}">
+											<div class="tile-body">
+												<div class="tile-title">
+													<strong>${h(p.name)}</strong>
+													${p.storage_mode ? '<span class="badge ok">Ready</span>' : '<span class="badge warn">Needs storage</span>'}
+												</div>
+												<div class="tile-meta">
+													<code>${h(p.slug)}</code>
+													<span>${h(templateName(p.template_id))}</span>
+												</div>
+												<div class="small muted" style="overflow-wrap: anywhere">${p.public_base_url ? h(p.public_base_url.replace(/^https:\/\//, '')) : 'No bucket yet'}</div>
+											</div>
+										</a>`,
+									)
+									.join('')}
+							</div>`
+							: `<section class="card"><div class="empty">
+								<div class="art">${icons.folder}</div>
+								<h2>Create your first project</h2>
+								<p>A project is one site or app. It gets a bucket for its images, API keys for your backend and a template.</p>
+								<button class="primary" id="new">${icons.plus}New project</button>
+							</div></section>`
+					}`;
+
+				app.querySelector('#new').onclick = newProjectDialog;
+			}
+
+			function newProjectDialog() {
+				const dialog = document.createElement('dialog');
+				dialog.innerHTML = `<form>
+					<div>
+						<h2>New project</h2>
+						<p class="muted small" style="margin-top: 2px">One project per site or app.</p>
+					</div>
+					<label class="field">Name <input name="name" required placeholder="My blog" autofocus /></label>
+					<label class="field">Slug <span class="hint">Lowercase letters, digits and dashes. Names the managed bucket and its subdomain.</span>
+						<input name="slug" required minlength="2" maxlength="42" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-blog" />
+					</label>
+					<div class="actions">
+						<button type="button" value="cancel">Cancel</button>
+						<button class="primary">Create project</button>
+					</div>
+				</form>`;
+				document.body.append(dialog);
+				dialog.showModal();
+				dialog.onclose = () => dialog.remove();
+
+				const form = dialog.querySelector('form');
+				const { name, slug } = form.elements;
+				// Suggest a slug from the name until it's edited by hand.
+				let slugEdited = false;
+				name.oninput = () => slugEdited || (slug.value = name.value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 42));
+				slug.oninput = () => (slugEdited = slug.value !== '');
+				form.querySelector('[value=cancel]').onclick = () => dialog.close();
+				form.onsubmit = (e) => {
+					e.preventDefault();
+					act(e.submitter, async () => {
+						const { project } = await api('POST', '/projects', formData(form));
+						dialog.close();
 						location.hash = `#/projects/${project.id}`;
-					});
+					}, { busy: 'Creating…', done: 'Project created' });
 				};
 			}
 
@@ -164,163 +554,406 @@
 					api('GET', '/config'),
 				]);
 				const usable = [...templates.builtin, ...templates.custom.filter((t) => !t.project_id || t.project_id === id)];
+				const current = usable.find((t) => t.id === project.template_id);
 				const newKey = sessionStorage.getItem(`oggy-new-key-${id}`);
 				sessionStorage.removeItem(`oggy-new-key-${id}`);
 
+				const activeKeys = keys.filter((k) => !k.revoked_at);
+				const steps = [
+					[!!project.storage_mode, 'Set up storage', 'A bucket for the images'],
+					[activeKeys.length > 0, 'Create an API key', 'For your backend'],
+					[keys.some((k) => k.last_used_at), 'Render an image', 'Call the API below'],
+				];
+				const firstOpen = steps.findIndex(([done]) => !done);
+				const managedHost = config.managedDomain ? `${project.slug}.${config.managedDomain}` : null;
+				const defaultTab = project.storage_mode === 'linked' || !config.managed ? 'linked' : 'managed';
+
 				app.innerHTML = `
-					<p><a href="#/projects">← Projects</a></p>
-					<h1>${h(project.name)} <code>${h(project.slug)}</code></h1>
+					<div class="page-head">
+						<div>
+							<a class="crumb" href="#/projects">${icons.back}Projects</a>
+							<h1>${h(project.name)}</h1>
+							<p class="sub"><code>${h(project.slug)}</code>
+								${project.storage_mode ? '<span class="badge ok">Ready</span>' : '<span class="badge warn">Needs storage</span>'}
+								<span class="small">Created ${ago(project.created_at)}</span>
+							</p>
+						</div>
+					</div>
 
-					<section>
-						<h2>Storage</h2>
-						${
-							project.storage_mode
-								? `<p><strong>${h(project.storage_mode)}</strong> · bucket <code>${h(project.bucket)}</code> in account <code>${h(project.account_id)}</code><br />
-									Images are served from <code>${h(project.public_base_url)}</code></p>`
-								: '<p class="muted">Not set up yet. Images can\'t be rendered until it is.</p>'
-						}
-						${
-							config.managed
-								? `<form id="managed">
-									<label>Managed bucket <span class="muted">Oggy creates <code>oggy-${h(project.slug)}</code></span>
-										<select name="domain">
-											${config.managedDomain ? `<option value="">${h(project.slug)}.${h(config.managedDomain)}</option>` : ''}
-											<option value="r2.dev">r2.dev URL (rate-limited, testing only)</option>
-										</select>
-									</label>
-									<button>${project.storage_mode === 'managed' ? 'Set up again' : 'Create bucket'}</button>
-								</form>`
-								: '<p class="muted">Managed buckets aren\'t set up on this Oggy. See the README to enable them.</p>'
-						}
-						<details style="margin-top: 12px">
-							<summary>Link an existing bucket</summary>
-							${config.linked ? '' : '<p class="muted">Linking needs the <code>ENCRYPTION_KEY</code> secret. See the README.</p>'}
-							<form id="linked" style="margin-top: 8px">
-								<label>Account ID <input name="account_id" required /></label>
-								<label>Bucket <input name="bucket" required /></label>
-								<label>Access key ID <input name="access_key_id" required /></label>
-								<label>Secret access key <input name="secret_access_key" type="password" required /></label>
-								<label>Public base URL <input name="public_base_url" type="url" required placeholder="https://images.example.com" /></label>
-								<button>Test and link</button>
+					${
+						firstOpen === -1
+							? ''
+							: `<ol class="steps">
+								${steps
+									.map(
+										([done, title, text], i) => `<li class="${done ? 'done' : i === firstOpen ? 'current' : ''}">
+											<span class="n">${done ? icons.check : i + 1}</span>
+											<div><strong>${title}</strong><span class="small">${text}</span></div>
+										</li>`,
+									)
+									.join('')}
+							</ol>`
+					}
+
+					<section class="card" id="storage">
+						<div class="card-head">
+							<div>
+								<h2>Storage</h2>
+								<p>Oggy stores each image in an R2 bucket once and hands out its public URL.</p>
+							</div>
+							${project.storage_mode ? `<span class="badge ok">${project.storage_mode === 'managed' ? 'Managed' : 'Linked'}</span>` : '<span class="badge warn">Not set up</span>'}
+						</div>
+						<div class="card-body">
+							${
+								project.storage_mode
+									? `<dl class="facts" style="margin-bottom: 20px">
+										<dt>Public URL</dt><dd><a href="${h(project.public_base_url)}" target="_blank" rel="noopener">${h(project.public_base_url)}</a></dd>
+										<dt>Bucket</dt><dd><code>${h(project.bucket)}</code></dd>
+										<dt>Account</dt><dd><code>${h(project.account_id)}</code></dd>
+									</dl>`
+									: '<div class="callout neutral"><div class="body"><p>Images can’t be rendered until this project has a bucket. Let Oggy create one, or link one you already have.</p></div></div>'
+							}
+							${project.storage_mode ? '<details><summary class="small muted" style="cursor: pointer; margin-bottom: 14px; font-weight: 500">Change storage</summary>' : '<div>'}
+								<div class="segmented" role="tablist">
+									<button type="button" role="tab" data-tab="managed" aria-selected="${defaultTab === 'managed'}">Managed bucket</button>
+									<button type="button" role="tab" data-tab="linked" aria-selected="${defaultTab === 'linked'}">Link existing bucket</button>
+								</div>
+
+								<div data-panel="managed" ${defaultTab === 'managed' ? '' : 'hidden'}>
+									${
+										config.managed
+											? `<form id="managed">
+												<p class="muted small" style="margin-bottom: 12px">Oggy creates the bucket <code>oggy-${h(project.slug)}</code> in its own Cloudflare account and makes it public.</p>
+												<div class="inline">
+													<label class="field">Serve images from
+														<select name="domain">
+															${managedHost ? `<option value="">${h(managedHost)} (custom domain)</option>` : ''}
+															<option value="r2.dev">An r2.dev URL (rate-limited, for testing)</option>
+														</select>
+													</label>
+													<button class="primary">${project.storage_mode === 'managed' ? 'Set up again' : 'Create bucket'}</button>
+												</div>
+											</form>
+											<div class="progress" id="managed-progress" hidden>
+												<span class="spinner lg"></span>
+												<div>
+													<strong>Setting up storage <span class="elapsed"></span></strong>
+													<ol></ol>
+													<p class="muted small">This usually takes a few seconds. Connecting a custom domain can take a little longer. Keep this page open.</p>
+												</div>
+											</div>`
+											: '<p class="muted">Managed buckets aren’t set up on this Oggy. They need <code>CF_ACCOUNT_ID</code>, <code>CF_API_TOKEN</code> and R2 credentials: see the README.</p>'
+									}
+								</div>
+
+								<div data-panel="linked" ${defaultTab === 'linked' ? '' : 'hidden'}>
+									${config.linked ? '' : '<p class="muted" style="margin-bottom: 12px">Linking needs the <code>ENCRYPTION_KEY</code> secret. See the README.</p>'}
+									<form id="linked">
+										<div class="fields two">
+											<label class="field">Account ID <input name="account_id" required autocomplete="off" /></label>
+											<label class="field">Bucket <input name="bucket" required autocomplete="off" /></label>
+											<label class="field">Access key ID <input name="access_key_id" required autocomplete="off" /></label>
+											<label class="field">Secret access key <input name="secret_access_key" type="password" required autocomplete="new-password" /></label>
+											<label class="field" style="grid-column: 1 / -1">Public base URL <span class="hint">Where the bucket's objects are served from</span>
+												<input name="public_base_url" type="url" required placeholder="https://images.example.com" />
+											</label>
+										</div>
+										<div class="inline" style="margin-top: 16px; justify-content: space-between; align-items: center">
+											<p class="muted small">Oggy writes, reads and deletes a test object before linking.</p>
+											<button class="primary" ${config.linked ? '' : 'disabled'}>Test and link</button>
+										</div>
+									</form>
+								</div>
+							${project.storage_mode ? '</details>' : '</div>'}
+						</div>
+					</section>
+
+					<section class="card" id="keys">
+						<div class="card-head">
+							<div>
+								<h2>API keys</h2>
+								<p>Your backend sends one of these to render images for this project.</p>
+							</div>
+						</div>
+						<div class="card-body">
+							${
+								newKey
+									? `<div class="callout">
+										<div class="body">
+											<strong>Copy your new key now. It won’t be shown again.</strong>
+											<div class="secret-row">
+												<input readonly value="${h(newKey)}" id="new-key" />
+												<button type="button" id="copy-key">${icons.copy}Copy</button>
+											</div>
+										</div>
+									</div>`
+									: ''
+							}
+							${
+								keys.length
+									? `<div class="table-wrap"><table>
+										<tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr>
+										${keys
+											.map(
+												(k) => `<tr class="${k.revoked_at ? 'revoked' : ''}">
+													<td>${h(k.name)}</td>
+													<td><code>oggy_${h(k.prefix)}_…</code></td>
+													<td>${ago(k.created_at)}</td>
+													<td>${ago(k.last_used_at)}</td>
+													<td>${k.revoked_at ? `<span class="small">Revoked ${ago(k.revoked_at)}</span>` : `<button class="danger sm" data-revoke="${h(k.id)}" data-name="${h(k.name)}">Revoke</button>`}</td>
+												</tr>`,
+											)
+											.join('')}
+									</table></div>`
+									: '<p class="muted">No keys yet.</p>'
+							}
+							<form id="key" class="inline" style="margin-top: 18px">
+								<label class="field">New key <input name="name" required placeholder="Name it after where it's used, like production" /></label>
+								<button class="${activeKeys.length ? '' : 'primary'}">${icons.plus}Create key</button>
 							</form>
-						</details>
+						</div>
 					</section>
 
-					<section>
-						<h2>API keys</h2>
-						${newKey ? `<div class="secret">Copy this key now. It won't be shown again.<br /><code id="new-key">${h(newKey)}</code> <button id="copy">Copy</button></div>` : ''}
-						${
-							keys.length
-								? `<table>
-									<tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr>
-									${keys
-										.map(
-											(k) => `<tr>
-												<td>${h(k.name)}</td>
-												<td><code>oggy_${h(k.prefix)}_…</code></td>
-												<td>${date(k.created_at)}</td>
-												<td>${date(k.last_used_at)}</td>
-												<td>${k.revoked_at ? `<span class="muted">revoked ${date(k.revoked_at)}</span>` : `<button class="danger" data-revoke="${h(k.id)}">Revoke</button>`}</td>
-											</tr>`,
-										)
-										.join('')}
-								</table>`
-								: '<p class="muted">No keys yet.</p>'
-						}
-						<form id="key" style="margin-top: 12px">
-							<label>Name <input name="name" required placeholder="production" /></label>
-							<button class="primary">Create key</button>
-						</form>
+					<section class="card" id="template">
+						<div class="card-head">
+							<div>
+								<h2>Template</h2>
+								<p>How this project's images look. Changing it gives new images new URLs; old images stay where they are.</p>
+							</div>
+						</div>
+						<div class="card-body split">
+							<form id="template-form" class="fields">
+								<label class="field">Template
+									<select name="template_id">
+										<optgroup label="Built in">
+											${templates.builtin.map((t) => `<option value="${h(t.id)}" ${t.id === project.template_id ? 'selected' : ''}>${h(t.name)}</option>`).join('')}
+										</optgroup>
+										${
+											usable.length > templates.builtin.length
+												? `<optgroup label="Custom">
+													${usable.filter((t) => !t.id.startsWith('builtin:')).map((t) => `<option value="${h(t.id)}" ${t.id === project.template_id ? 'selected' : ''}>${h(t.name)}</option>`).join('')}
+												</optgroup>`
+												: ''
+										}
+									</select>
+								</label>
+								<div id="config-fields" class="fields"></div>
+								<div><button class="primary" disabled>Save template</button></div>
+							</form>
+							<div>
+								${frame('Preview of this project’s template')}
+								<div class="frame-error" hidden></div>
+							</div>
+						</div>
 					</section>
 
-					<section>
-						<h2>Template</h2>
-						<form id="template">
-							<label>Template
-								<select name="template_id">
-									${usable.map((t) => `<option value="${h(t.id)}" ${t.id === project.template_id ? 'selected' : ''}>${h(t.name)} (${h(t.id)})</option>`).join('')}
-								</select>
-							</label>
-							<label style="flex: 1">Config <span class="muted">JSON, for built-in templates</span>
-								<input name="template_config" value="${h(JSON.stringify(project.template_config))}" />
-							</label>
-							<button>Save</button>
-						</form>
+					<section class="card" id="usage">
+						<div class="card-head">
+							<div>
+								<h2>Usage</h2>
+								<p>Call this from your backend. The response has the image's public URL: store it and reuse it.</p>
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="code-wrap"><pre class="code" id="snippet"></pre><button class="sm copy-float" id="copy-snippet">${icons.copy}Copy</button></div>
+						</div>
 					</section>
 
-					<section>
-						<h2>Usage</h2>
-						<p class="muted">Call this from your backend. The response has the image's public URL.</p>
-						<pre><code>curl -X POST ${h(location.origin)}/v1/images \\
-  -H "Authorization: Bearer oggy_…" \\
-  -H "Content-Type: application/json" \\
-  -d '{"params": {"title": "Hello", "subtitle": "World"}}'</code></pre>
-					</section>
-
-					<section>
-						<h2>Delete project</h2>
-						<p class="muted">Revokes all keys and removes the project. The bucket and its images are kept: delete those by hand.</p>
-						<button class="danger" id="delete">Delete ${h(project.name)}</button>
+					<section class="card danger-zone">
+						<div class="card-head" style="padding-bottom: 18px; align-items: center">
+							<div>
+								<h2>Delete project</h2>
+								<p>Revokes all keys and removes the project. The bucket and its images are kept: delete those by hand.</p>
+							</div>
+							<button class="danger" id="delete">Delete project</button>
+						</div>
 					</section>`;
 
-				app.querySelector('#managed')?.addEventListener('submit', (e) => {
-					e.preventDefault();
-					act(() => api('POST', `/projects/${id}/storage/managed`, formData(e.target)));
+				// Storage
+
+				app.querySelectorAll('[data-tab]').forEach((tab) => {
+					tab.onclick = () => {
+						app.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', t === tab));
+						app.querySelectorAll('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== tab.dataset.tab));
+					};
 				});
+
+				const managed = app.querySelector('#managed');
+				if (managed) {
+					managed.onsubmit = async (e) => {
+						e.preventDefault();
+						const r2dev = managed.elements.domain.value === 'r2.dev';
+						const progress = app.querySelector('#managed-progress');
+						progress.querySelector('ol').innerHTML = `
+							<li>Create bucket <code>oggy-${h(project.slug)}</code>, or reuse it if it exists</li>
+							<li>${r2dev ? 'Turn on its r2.dev URL' : `Connect <code>${h(managedHost)}</code> to it`}</li>`;
+						const started = Date.now();
+						const elapsed = progress.querySelector('.elapsed');
+						const tick = () => (elapsed.textContent = `· ${Math.round((Date.now() - started) / 1000)}s`);
+						tick();
+						const timer = setInterval(tick, 1000);
+						progress.hidden = false;
+						await act(e.submitter, () => api('POST', `/projects/${id}/storage/managed`, formData(managed)), {
+							busy: 'Creating bucket…',
+							done: 'Storage is set up',
+						});
+						clearInterval(timer);
+						progress.hidden = true;
+					};
+				}
+
 				app.querySelector('#linked').onsubmit = (e) => {
 					e.preventDefault();
-					act(() => api('POST', `/projects/${id}/storage/linked`, formData(e.target)));
+					act(e.submitter, () => api('POST', `/projects/${id}/storage/linked`, formData(e.target)), { busy: 'Testing bucket…', done: 'Bucket linked' });
 				};
+
+				// Keys
+
 				app.querySelector('#key').onsubmit = (e) => {
 					e.preventDefault();
-					act(async () => {
+					act(e.submitter, async () => {
 						const { key } = await api('POST', `/projects/${id}/keys`, formData(e.target));
 						sessionStorage.setItem(`oggy-new-key-${id}`, key);
-					});
+					}, { busy: 'Creating…' });
 				};
-				app.querySelector('#copy')?.addEventListener('click', () => navigator.clipboard.writeText(newKey));
+				if (newKey) {
+					copyButton(app.querySelector('#copy-key'), newKey);
+					app.querySelector('#new-key').onfocus = (e) => e.target.select();
+				}
 				app.querySelectorAll('[data-revoke]').forEach((button) => {
-					button.onclick = () => confirm('Revoke this key? Requests using it will fail.') && act(() => api('DELETE', `/projects/${id}/keys/${button.dataset.revoke}`));
+					button.onclick = async () => {
+						const ok = await confirmDialog({
+							title: `Revoke “${button.dataset.name}”?`,
+							body: 'Requests that use this key start failing right away. This can’t be undone.',
+							confirm: 'Revoke key',
+						});
+						if (ok) act(button, () => api('DELETE', `/projects/${id}/keys/${button.dataset.revoke}`), { busy: 'Revoking…', done: 'Key revoked' });
+					};
 				});
-				app.querySelector('#template').onsubmit = (e) => {
+
+				// Template: config fields for built-ins, a live preview, and a usage snippet that matches the params.
+
+				const templateForm = app.querySelector('#template-form');
+				const configFields = app.querySelector('#config-fields');
+				const save = templateForm.querySelector('button');
+				const preview = previewer(app.querySelector('#template .frame'));
+				const saved = JSON.stringify([project.template_id, project.template_config]);
+
+				const selected = () => usable.find((t) => t.id === templateForm.elements.template_id.value);
+				const configOf = () => Object.fromEntries([...configFields.querySelectorAll('input')].filter((i) => i.value).map((i) => [i.name, i.value]));
+
+				function renderConfig() {
+					const template = selected();
+					const values = template.id === project.template_id ? project.template_config : {};
+					configFields.innerHTML = template.config
+						? Object.entries(template.config)
+								.map(
+									([name, fallback]) => `<label class="field">${h(name[0].toUpperCase() + name.slice(1))}
+										<span class="swatch-input"><span class="swatch"></span><input name="${h(name)}" value="${h(values[name] ?? '')}" placeholder="${h(fallback)}" spellcheck="false" /></span>
+									</label>`,
+								)
+								.join('')
+						: `<p class="muted small">Custom templates have no settings. Edit the template itself on the <a href="#/templates/${h(template.id)}">Templates</a> page.</p>`;
+					update();
+				}
+
+				function update() {
+					const template = selected();
+					configFields.querySelectorAll('input').forEach((input) => (input.previousElementSibling.style.background = input.value || input.placeholder));
+					const config = template.config ? configOf() : {};
+					save.disabled = JSON.stringify([template.id, config]) === saved;
+					const params = Object.fromEntries(template.params.map((p) => [p, p === 'title' ? project.name : sample(p)]));
+					preview({ template_id: template.id, config, params });
+
+					const body = JSON.stringify({ params: Object.fromEntries(template.params.map((p) => [p, sample(p)])) });
+					app.querySelector('#snippet').innerHTML = `curl -X POST ${h(location.origin)}/v1/images \\
+  -H <span class="s">"Authorization: Bearer oggy_…"</span> \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'${h(body)}'</span>
+
+<span class="c"># → { "url": "${h(project.public_base_url ?? 'https://…')}/3f9c….png", "created": true }</span>`;
+					copyButton(
+						app.querySelector('#copy-snippet'),
+						`curl -X POST ${location.origin}/v1/images \\\n  -H "Authorization: Bearer oggy_…" \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`,
+					);
+				}
+
+				templateForm.elements.template_id.onchange = renderConfig;
+				configFields.oninput = update;
+				renderConfig();
+				templateForm.onsubmit = (e) => {
 					e.preventDefault();
-					act(() => {
-						const { template_id, template_config } = formData(e.target);
-						return api('PATCH', `/projects/${id}`, { template_id, template_config: JSON.parse(template_config || '{}') });
+					const template = selected();
+					act(save, () => api('PATCH', `/projects/${id}`, { template_id: template.id, template_config: template.config ? configOf() : {} }), {
+						done: 'Template saved',
 					});
 				};
-				app.querySelector('#delete').onclick = () =>
-					confirm(`Delete ${project.name}? Its keys stop working immediately.`) &&
-					act(async () => {
-						await api('DELETE', `/projects/${id}`);
-						location.hash = '#/projects';
+
+				app.querySelector('#delete').onclick = async (e) => {
+					const button = e.currentTarget;
+					const ok = await confirmDialog({
+						title: `Delete ${project.name}?`,
+						body: `Its ${activeKeys.length === 1 ? 'key stops' : 'keys stop'} working immediately. The bucket and its images are kept.`,
+						confirm: 'Delete project',
 					});
+					if (ok)
+						act(button, async () => {
+							await api('DELETE', `/projects/${id}`);
+							location.hash = '#/projects';
+						}, { busy: 'Deleting…', done: 'Project deleted' });
+				};
 			}
 
 			async function templatesPage() {
 				const [{ builtin, custom }, { projects }] = await Promise.all([api('GET', '/templates'), api('GET', '/projects')]);
 				const projectName = (id) => projects.find((p) => p.id === id)?.name ?? id;
+				const all = [...builtin.map((t) => ({ ...t, builtin: true })), ...custom];
 
 				app.innerHTML = `
-					<h1>Templates</h1>
-					<section>
-						<table>
-							<tr><th>Name</th><th>ID</th><th>Params</th><th>Version</th><th>Available to</th></tr>
-							${builtin.map((t) => `<tr><td>${h(t.name)}</td><td><code>${h(t.id)}</code></td><td>${h(t.params.join(', '))}</td><td>${t.version}</td><td>All projects (built in)</td></tr>`).join('')}
-							${custom
-								.map(
-									(t) => `<tr>
-										<td><a href="#/templates/${h(t.id)}">${h(t.name)}</a></td>
-										<td><code>${h(t.id)}</code></td>
-										<td>${h(t.params.join(', '))}</td>
-										<td>${t.version}</td>
-										<td>${t.project_id ? h(projectName(t.project_id)) : 'All projects'}</td>
-									</tr>`,
-								)
-								.join('')}
-						</table>
-						<p><a class="tab" href="#/templates/new">New template</a></p>
-					</section>`;
+					<div class="page-head">
+						<div>
+							<h1>Templates</h1>
+							<p class="sub">What images look like. Write your own in HTML with <code>{{ placeholders }}</code> for params.</p>
+						</div>
+						<a class="button primary" href="#/templates/new">${icons.plus}New template</a>
+					</div>
+					<div class="grid">
+						${all
+							.map(
+								(t) => `<${t.builtin ? 'div' : 'a'} class="tile" ${t.builtin ? '' : `href="#/templates/${h(t.id)}"`} data-template="${h(t.id)}">
+									${frame(`Preview of ${t.name}`)}
+									<div class="tile-body">
+										<div class="tile-title">
+											<strong>${h(t.name)}</strong>
+											<span class="badge plain">${t.builtin ? 'Built in' : `v${t.version}`}</span>
+										</div>
+										<div class="chips">${t.params.length ? t.params.map((p) => `<span class="chip">${h(p)}</span>`).join('') : '<span class="small muted">No params</span>'}</div>
+										<div class="tile-meta">
+											<span>${t.project_id ? `Only ${h(projectName(t.project_id))}` : 'All projects'}</span>
+											${t.updated_at ? `<span>Edited ${ago(t.updated_at)}</span>` : ''}
+										</div>
+									</div>
+								</${t.builtin ? 'div' : 'a'}>`,
+							)
+							.join('')}
+					</div>
+					${custom.length ? '' : `<p class="muted small" style="margin-top: 16px">No custom templates yet. <a href="#/templates/new">Make one</a> to match your site's look.</p>`}`;
+
+				// Thumbnails render one at a time, so a long list doesn't swamp the Worker.
+				for (const t of all) {
+					const tile = app.querySelector(`[data-template="${CSS.escape(t.id)}"] .frame`);
+					if (!tile) return;
+					tile.classList.add('rendering');
+					try {
+						const png = await api('POST', '/preview', { template_id: t.id, params: Object.fromEntries(t.params.map((p) => [p, sample(p)])) });
+						tile.querySelector('img').src = URL.createObjectURL(png);
+					} catch (err) {
+						tile.querySelector('.overlay').textContent = err.signedOut ? '' : 'Preview failed';
+						tile.title = err.message;
+						continue;
+					}
+					tile.classList.remove('rendering');
+				}
 			}
 
 			const STARTER = `<div style="display: flex; flex-direction: column; justify-content: flex-end; width: 1200px; height: 630px; padding: 64px; background: #1d1b16; color: white;">
@@ -328,116 +961,189 @@
   <div style="font-size: 36px; opacity: 0.7;">{{ subtitle }}</div>
 </div>`;
 
+			// Set while the template editor has unsaved changes, so navigating away asks first.
+			let unsaved = false;
+
 			async function templatePage(id) {
 				const [{ projects }, saved] = await Promise.all([api('GET', '/projects'), id === 'new' ? null : api('GET', `/templates/${id}`)]);
 				const template = saved?.template ?? { name: '', html: STARTER, project_id: null };
+				const owner = template.project_id && projects.find((p) => p.id === template.project_id);
+				const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 
 				app.innerHTML = `
-					<p><a href="#/templates">← Templates</a></p>
-					<h1>${saved ? h(template.name) : 'New template'} ${saved ? `<span class="muted">v${template.version}</span>` : ''}</h1>
-					<div class="row">
-						<section>
-							<form id="edit" style="flex-direction: column; align-items: stretch">
-								<label>Name <input name="name" required value="${h(template.name)}" /></label>
-								${
-									saved
-										? `<p class="muted">Available to ${template.project_id ? h(projects.find((p) => p.id === template.project_id)?.name) : 'all projects'}</p>`
-										: `<label>Available to
-											<select name="project_id">
-												<option value="">All projects</option>
-												${projects.map((p) => `<option value="${h(p.id)}">${h(p.name)} only</option>`).join('')}
-											</select>
-										</label>`
-								}
-								<label>HTML <span class="muted">Use <code>{{ name }}</code> for params. Values are HTML-escaped.</span>
-									<textarea name="html" rows="16" spellcheck="false">${h(template.html)}</textarea>
-								</label>
-								<div style="display: flex; gap: 8px">
-									<button class="primary">${saved ? 'Save (bumps the version)' : 'Create'}</button>
-									${saved ? '<button type="button" class="danger" id="delete">Delete</button>' : ''}
+					<div class="page-head">
+						<div>
+							<a class="crumb" href="#/templates">${icons.back}Templates</a>
+							<h1>${saved ? h(template.name) : 'New template'}</h1>
+							<p class="sub">
+								${saved ? `<span class="badge plain">v${template.version}</span><span class="small">Edited ${ago(template.updated_at)}</span>` : '<span class="small">Rendered at 1200 × 630</span>'}
+								<span class="small" id="dirty" hidden><span class="dirty-dot"></span> Unsaved changes</span>
+							</p>
+						</div>
+						<div class="inline">
+							${saved ? '<button type="button" class="danger" id="delete">Delete</button>' : ''}
+							<button class="primary" form="edit" ${saved ? 'disabled' : ''}>${saved ? 'Save' : 'Create template'}</button>
+						</div>
+					</div>
+					<div class="editor-layout">
+						<section class="card">
+							<form id="edit" class="card-body fields" style="padding-top: 20px">
+								<div class="fields two">
+									<label class="field">Name <input name="name" required value="${h(template.name)}" placeholder="Blog post" /></label>
+									${
+										saved
+											? `<div class="field">Available to <p class="muted" style="padding: 7px 0">${owner ? `${h(owner.name)} only` : 'All projects'}</p></div>`
+											: `<label class="field">Available to
+												<select name="project_id">
+													<option value="">All projects</option>
+													${projects.map((p) => `<option value="${h(p.id)}">${h(p.name)} only</option>`).join('')}
+												</select>
+											</label>`
+									}
 								</div>
+								<label class="field">HTML <span class="hint">Use <code>{{ name }}</code> for params. Values are inserted as text.</span>
+									<textarea name="html" class="code-editor" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off">${h(template.html)}</textarea>
+								</label>
+								<p class="small muted">${saved ? 'Saving bumps the version, so new requests get new image URLs. ' : ''}<span class="kbd">${mac ? '⌘' : 'Ctrl'} S</span> saves.</p>
+								<details class="help">
+									<summary>What HTML and CSS work?</summary>
+									<ul>
+										<li>Rendered by Satori at 1200 × 630. Use inline <code>style</code> attributes; <code>&lt;style&gt;</code> tags and classes are ignored.</li>
+										<li>Layout is flexbox only: no grid, floats or tables. An element with more than one child needs <code>display: flex</code>.</li>
+										<li>Supported: <code>div</code>, <code>span</code>, <code>p</code>, headings, <code>img</code> with an absolute <code>src</code>, <code>svg</code>.</li>
+										<li>CSS: sizes, margin, padding, borders and radius, colors, linear and radial gradients, <code>box-shadow</code>, <code>text-shadow</code>, <code>opacity</code>, <code>transform</code>, font size and weight, <code>line-clamp</code>.</li>
+										<li>Not supported: <code>z-index</code>, <code>calc()</code>, CSS variables, animations, most pseudo-elements.</li>
+										<li>The font is Bitter for now; <code>font-family</code> has no effect.</li>
+									</ul>
+								</details>
 							</form>
-							<details style="margin-top: 12px">
-								<summary>What HTML and CSS work?</summary>
-								<ul>
-									<li>Rendered by Satori at 1200 × 630. Use inline <code>style</code> attributes; <code>&lt;style&gt;</code> tags and classes are ignored.</li>
-									<li>Layout is flexbox only: no grid, floats or tables. An element with more than one child needs <code>display: flex</code>.</li>
-									<li>Supported: <code>div</code>, <code>span</code>, <code>p</code>, headings, <code>img</code> with an absolute <code>src</code>, <code>svg</code>.</li>
-									<li>CSS: sizes, margin, padding, borders and radius, colors, linear and radial gradients, <code>box-shadow</code>, <code>text-shadow</code>, <code>opacity</code>, <code>transform</code>, font size and weight, <code>line-clamp</code>.</li>
-									<li>Not supported: <code>z-index</code>, <code>calc()</code>, CSS variables, animations, most pseudo-elements.</li>
-									<li>The font is Bitter for now; <code>font-family</code> has no effect.</li>
-								</ul>
-							</details>
 						</section>
-						<section>
-							<h2>Preview</h2>
-							<img id="preview" alt="Preview" />
-							<label style="margin-top: 12px">Sample params <span class="muted">JSON</span>
-								<textarea id="params" rows="4" spellcheck="false">{"title": "Hello from Oggy", "subtitle": "A preview"}</textarea>
-							</label>
-						</section>
+						<div class="sticky">
+							<section class="card">
+								<div class="card-head"><h2>Preview</h2></div>
+								<div class="card-body fields">
+									<div>
+										${frame('Preview')}
+										<div class="frame-error" hidden></div>
+									</div>
+									<div id="params" class="fields"></div>
+								</div>
+							</section>
+						</div>
 					</div>`;
 
 				const form = app.querySelector('#edit');
-				const preview = app.querySelector('#preview');
-				let timer;
-				const refresh = () => {
-					clearTimeout(timer);
-					timer = setTimeout(async () => {
-						try {
-							const html = form.elements.html.value;
-							// Only send the params this HTML uses, so the preview doesn't reject the rest.
-							const used = new Set([...html.matchAll(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)].map((m) => m[1]));
-							const params = Object.fromEntries(Object.entries(JSON.parse(app.querySelector('#params').value || '{}')).filter(([k]) => used.has(k)));
-							const png = await api('POST', '/preview', { html, params });
-							URL.revokeObjectURL(preview.src);
-							preview.src = URL.createObjectURL(png);
-						} catch (err) {
-							showError(err);
-						}
-					}, 400);
+				const html = form.elements.html;
+				const save = app.querySelector('button[form=edit]');
+				const paramsBox = app.querySelector('#params');
+				const preview = previewer(app.querySelector('.frame'));
+				const samples = {};
+				const initial = JSON.stringify([template.name, template.html]);
+
+				// One sample input per {{ param }} in the HTML, keeping what was typed when params come and go.
+				const paramsIn = () => [...new Set([...html.value.matchAll(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)].map((m) => m[1]))];
+				function renderParams() {
+					const params = paramsIn();
+					if (paramsBox.dataset.params === params.join()) return;
+					paramsBox.dataset.params = params.join();
+					paramsBox.innerHTML = params.length
+						? `<p class="small muted">Sample params</p>${params.map((p) => `<label class="field"><span class="chip" style="align-self: flex-start">${h(p)}</span><input data-param="${h(p)}" value="${h(samples[p] ?? sample(p))}" /></label>`).join('')}`
+						: '<p class="small muted">Add <code>{{ title }}</code> or another placeholder to the HTML to give the template params.</p>';
+				}
+
+				function update() {
+					renderParams();
+					paramsBox.querySelectorAll('[data-param]').forEach((input) => (samples[input.dataset.param] = input.value));
+					unsaved = JSON.stringify([form.elements.name.value, html.value]) !== initial;
+					app.querySelector('#dirty').hidden = !saved || !unsaved;
+					if (saved) save.disabled = !unsaved;
+					preview({ html: html.value, params: Object.fromEntries(paramsIn().map((p) => [p, samples[p] ?? sample(p)])) });
+				}
+
+				form.oninput = update;
+				paramsBox.oninput = update;
+				update();
+				unsaved = false;
+
+				// Tab indents in the editor instead of leaving it; Shift+Tab still moves focus.
+				html.onkeydown = (e) => {
+					if (e.key === 'Tab' && !e.shiftKey) {
+						e.preventDefault();
+						document.execCommand('insertText', false, '  ');
+					}
 				};
-				form.elements.html.oninput = refresh;
-				app.querySelector('#params').oninput = refresh;
-				refresh();
+				app.onkeydown = (e) => {
+					if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+						e.preventDefault();
+						if (!save.disabled) form.requestSubmit(save);
+					}
+				};
 
 				form.onsubmit = (e) => {
 					e.preventDefault();
-					act(async () => {
+					act(save, async () => {
 						const data = formData(form);
-						if (saved) return api('PATCH', `/templates/${id}`, { name: data.name, html: data.html });
-						const { template } = await api('POST', '/templates', data);
-						location.hash = `#/templates/${template.id}`;
-					});
+						if (saved) await api('PATCH', `/templates/${id}`, { name: data.name, html: data.html });
+						else {
+							const { template } = await api('POST', '/templates', data);
+							unsaved = false;
+							location.hash = `#/templates/${template.id}`;
+						}
+						unsaved = false;
+					}, { busy: saved ? 'Saving…' : 'Creating…', done: saved ? `Saved as v${template.version + 1}` : 'Template created' });
 				};
-				app.querySelector('#delete')?.addEventListener('click', () =>
-					confirm(`Delete ${template.name}?`) &&
-					act(async () => {
-						await api('DELETE', `/templates/${id}`);
-						location.hash = '#/templates';
-					}),
-				);
+				app.querySelector('#delete')?.addEventListener('click', async (e) => {
+					const button = e.currentTarget;
+					const ok = await confirmDialog({ title: `Delete ${template.name}?`, body: 'Projects that use it must switch to another template first.', confirm: 'Delete template' });
+					if (ok)
+						act(button, async () => {
+							await api('DELETE', `/templates/${id}`);
+							unsaved = false;
+							location.hash = '#/templates';
+						}, { busy: 'Deleting…', done: 'Template deleted' });
+				});
 			}
 
 			// Routing
 
+			let shown = location.hash;
+
 			async function route() {
+				if (!sessionStorage.getItem(TOKEN_KEY)) return signInPage();
 				const [, page = 'projects', id] = location.hash.split('/');
-				document.querySelectorAll('nav .tab').forEach((tab) => tab.setAttribute('aria-current', tab.hash === `#/${page}` ? 'page' : 'false'));
+				document.querySelectorAll('.topbar nav a').forEach((a) => a.setAttribute('aria-current', a.hash === `#/${page}` ? 'page' : 'false'));
+				document.body.classList.add('loading');
+				app.onkeydown = null;
 				try {
 					if (page === 'projects') await (id ? projectPage(id) : projectsPage());
 					else if (page === 'templates') await (id ? templatePage(id) : templatesPage());
 					else location.hash = '#/projects';
 				} catch (err) {
-					showError(err);
+					fail(err);
+				} finally {
+					document.body.classList.remove('loading');
 				}
 			}
 
+			window.addEventListener('hashchange', async () => {
+				if (unsaved && location.hash !== shown) {
+					const target = location.hash;
+					history.replaceState(null, '', shown);
+					if (!(await confirmDialog({ title: 'Discard changes?', body: 'This template has changes you haven’t saved.', confirm: 'Discard' }))) return;
+					unsaved = false;
+					history.replaceState(null, '', target);
+				}
+				unsaved = false;
+				shown = location.hash;
+				window.scrollTo(0, 0);
+				route();
+			});
+			window.addEventListener('beforeunload', (e) => unsaved && e.preventDefault());
+
 			document.getElementById('logout').onclick = () => {
-				sessionStorage.removeItem('oggy-admin-token');
-				location.reload();
+				sessionStorage.removeItem(TOKEN_KEY);
+				signInPage();
 			};
-			window.addEventListener('hashchange', route);
 			route();
 		</script>
 	</body>
