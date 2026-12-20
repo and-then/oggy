@@ -22,7 +22,7 @@ crawler ──► https://<bucket's public domain>/<hash>.png   (served by R2)
 
 Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings, so updating Oggy never conflicts with your configuration. The [`starter`](starter) folder is that repository.
 
-You need a Cloudflare account with R2 enabled, and Node.js 20 or later.
+You need a Cloudflare account with R2 enabled, and Node.js 22.19 or later.
 
 ### 1. Create your repository and database
 
@@ -30,30 +30,33 @@ You need a Cloudflare account with R2 enabled, and Node.js 20 or later.
 git clone --depth 1 https://github.com/and-then/oggy.git /tmp/oggy
 cp -R /tmp/oggy/starter my-oggy && cd my-oggy
 git init && npm install
-npx wrangler login
-npx wrangler d1 create oggy
+npx cf login
+npx cf d1 create --name oggy
 ```
 
-Copy the `database_id` that the last command prints into `wrangler.jsonc`.
+The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts` and in both scripts in `package.json`.
 
-### 2. Set the secrets
+### 2. Choose the secrets
 
 ```sh
-npx wrangler secret put ADMIN_TOKEN      # a long random string: you sign in to the dashboard with it
-npx wrangler secret put ENCRYPTION_KEY   # needed to link buckets; generate one with: openssl rand -base64 32
+cp .dev.vars.example .dev.vars
 ```
+
+In `.dev.vars`, set `ADMIN_TOKEN` to a long random string: you sign in to the dashboard with it. Set `ENCRYPTION_KEY` to the output of `openssl rand -base64 32`. `.dev.vars` is gitignored.
 
 Keep `ENCRYPTION_KEY` safe. Oggy uses it to encrypt the credentials of linked buckets, and they can't be decrypted without it.
 
 ### 3. Deploy
 
+The secrets declared in `cloudflare.config.ts` must be set before a deploy succeeds, so the first deploy uploads them from `.dev.vars`:
+
 ```sh
-npm run deploy
+npm run deploy -- --secrets-file .dev.vars
 ```
 
-This creates the database tables the first time, then deploys. Wrangler asks you to confirm the migration.
+This creates the database tables the first time, then deploys. `cf` asks you to confirm the migration. Later deploys are just `npm run deploy`.
 
-Open `https://<your worker>/admin/` and sign in with your `ADMIN_TOKEN`. To serve Oggy from your own domain, uncomment `routes` in `wrangler.jsonc`.
+Open `https://<your worker>/admin/` and sign in with your `ADMIN_TOKEN`. To serve Oggy from your own domain, uncomment `domains` in `cloudflare.config.ts`.
 
 At this point you can use linked buckets. To let Oggy create buckets itself, read on.
 
@@ -61,20 +64,20 @@ At this point you can use linked buckets. To let Oggy create buckets itself, rea
 
 A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`. To enable them:
 
-1. In `wrangler.jsonc`, set `CF_ACCOUNT_ID` to your account ID.
+1. In `cloudflare.config.ts`, set `CF_ACCOUNT_ID` to your account ID.
 2. Create an API token (**My Profile → API Tokens → Create Token → Custom token**) with the permission **Account → Workers R2 Storage → Edit**, and save it:
    ```sh
-   npx wrangler secret put CF_API_TOKEN
+   npx cf workers secrets update CF_API_TOKEN --worker oggy --type secret_text
    ```
 3. Create an R2 API token (**R2 → Manage API tokens → Create API token**) with **Object Read & Write** on all buckets. Save its S3 credentials:
    ```sh
-   npx wrangler secret put R2_ACCESS_KEY_ID
-   npx wrangler secret put R2_SECRET_ACCESS_KEY
+   npx cf workers secrets update R2_ACCESS_KEY_ID --worker oggy --type secret_text
+   npx cf workers secrets update R2_SECRET_ACCESS_KEY --worker oggy --type secret_text
    ```
 4. Choose how managed buckets are served:
    - **Your own domain (recommended).** Set `MANAGED_DOMAIN` to a domain on a zone in your account, such as `images.example.com`, and set `CF_ZONE_ID` to that zone's ID. A project with the slug `blog` is then served from `blog.images.example.com`.
    - **r2.dev.** Leave `MANAGED_DOMAIN` empty and Oggy uses each bucket's `r2.dev` URL. Cloudflare rate-limits these URLs, so use them for testing only.
-5. Deploy again.
+5. Uncomment the three secrets under `// Only needed for managed buckets` in `cloudflare.config.ts`, so a deploy fails if one goes missing, and deploy again.
 
 ## Updating
 
@@ -164,8 +167,7 @@ This repository is the package. To work on it:
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # then fill in at least ADMIN_TOKEN
-npx wrangler d1 migrations apply oggy --local
-npm run dev                      # http://localhost:8787/admin/
+npm run dev                      # applies migrations locally, then serves http://localhost:8787/admin/
 npm test
 npm run typecheck
 ```

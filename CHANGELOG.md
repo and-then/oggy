@@ -2,6 +2,18 @@
 
 Oggy follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) may contain breaking changes; they're listed under **Upgrading** with what to do.
 
+## Unreleased
+
+The starter deploys with Cloudflare's `cf` CLI instead of Wrangler. Settings move from `wrangler.jsonc` to `cloudflare.config.ts`. Nothing changes in Oggy itself, and existing deployments keep working with Wrangler.
+
+### Upgrading
+
+Moving your deployment to `cf` is optional. It needs Node.js 22.19 or later. To move:
+
+1. Copy `cloudflare.config.ts`, `wrangler.config.ts` and `package.json` from the [`starter`](starter) folder into your repository. Wrangler still builds the Worker and serves the dashboard's files from `wrangler.config.ts`.
+2. Move your settings from `wrangler.jsonc` into `cloudflare.config.ts`: your database ID (also in both scripts in `package.json`), `CF_ACCOUNT_ID`, `MANAGED_DOMAIN`, `CF_ZONE_ID` and any `routes` (now `domains`). If you use managed buckets, uncomment their three secrets. Then delete `wrangler.jsonc`.
+3. Add `.cloudflare/` to `.gitignore`, run `npm install` and `npm run deploy`. Your secrets and your database's applied migrations carry over, because `cf` uses the same migrations table as Wrangler. Local development state moves from `.wrangler/` to `.cloudflare/`, so your local database starts empty.
+
 ## 0.2.0
 
 A redesigned admin dashboard at `/admin/`. It's still one static file with no build step, and nothing changes on the backend.
