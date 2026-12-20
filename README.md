@@ -20,37 +20,26 @@ crawler ──► https://<bucket's public domain>/<hash>.png   (served by R2)
 
 ## Setting it up
 
-Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings, so updating Oggy never conflicts with your configuration. The [`starter`](starter) folder is that repository.
+Oggy is the npm package `@and-then/oggy`. Your deployment is a small repository of your own that installs it and holds your settings, so updating Oggy never conflicts with your configuration.
 
 You need a Cloudflare account with R2 enabled, and Node.js 22.19 or later.
 
-### 1. Create your repository and database
+### 1. Create your deployment
 
 ```sh
-git clone --depth 1 https://github.com/and-then/oggy.git /tmp/oggy
-cp -R /tmp/oggy/starter my-oggy && cd my-oggy
-git init && npm install
-npx cf login
-npx cf d1 create --name oggy
+npm create @and-then/oggy@latest my-oggy
 ```
 
-The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts` and in both scripts in `package.json`.
+This creates the `my-oggy` repository and installs Oggy. It signs you in to Cloudflare if you aren't already, creates a D1 database named `oggy` (or reuses one with that name), and writes its ID into `cloudflare.config.ts` and `package.json`. Then it offers to deploy.
 
-### 2. Choose the secrets
+It also writes `.dev.vars` with two generated secrets. You sign in to the dashboard with `ADMIN_TOKEN`. `ENCRYPTION_KEY` encrypts the credentials of linked buckets, and they can't be decrypted without it, so keep it safe. `.dev.vars` is gitignored.
 
-```sh
-cp .dev.vars.example .dev.vars
-```
+### 2. Deploy
 
-In `.dev.vars`, set `ADMIN_TOKEN` to a long random string: you sign in to the dashboard with it. Set `ENCRYPTION_KEY` to the output of `openssl rand -base64 32`. `.dev.vars` is gitignored.
-
-Keep `ENCRYPTION_KEY` safe. Oggy uses it to encrypt the credentials of linked buckets, and they can't be decrypted without it.
-
-### 3. Deploy
-
-The secrets declared in `cloudflare.config.ts` must be set before a deploy succeeds, so the first deploy uploads them from `.dev.vars`:
+If you didn't deploy during setup, deploy now. The secrets declared in `cloudflare.config.ts` must be set before a deploy succeeds, so the first deploy uploads them from `.dev.vars`:
 
 ```sh
+cd my-oggy
 npm run deploy -- --secrets-file .dev.vars
 ```
 
@@ -60,7 +49,7 @@ Open `https://<your worker>/admin/` and sign in with your `ADMIN_TOKEN`. To serv
 
 At this point you can use linked buckets. To let Oggy create buckets itself, read on.
 
-### 4. Optional: managed buckets
+### 3. Optional: managed buckets
 
 A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`. To enable them:
 
@@ -83,7 +72,7 @@ A managed bucket is one Oggy creates for a project, named `oggy-<project slug>`.
 
 New versions of Oggy are published to npm and listed in the [changelog](CHANGELOG.md).
 
-- **With Dependabot.** The starter includes a Dependabot configuration, so if your repository is on GitHub you get a pull request for each new version, with its changelog. Merge it and run `npm run deploy`.
+- **With Dependabot.** Your deployment includes a Dependabot configuration, so if your repository is on GitHub you get a pull request for each new version, with its changelog. Merge it and run `npm run deploy`.
 - **By hand.** Run `npm install @and-then/oggy@latest`, then `npm run deploy`.
 
 `npm run deploy` always applies new database migrations before deploying, so updates need no other steps unless the changelog says so under **Upgrading**. Before 1.0, `^0.1.0` in `package.json` only allows patch releases (0.1.x); a new minor version needs an explicit update, because it may change things.
@@ -172,13 +161,13 @@ npm test
 npm run typecheck
 ```
 
-Rendering needs internet access, because the font comes from Google Fonts. The tests mock all other outgoing requests. CI also packs the package, installs it into a copy of the starter and builds that for deploy.
+Rendering needs internet access, because the font comes from Google Fonts. The tests mock all other outgoing requests. CI also packs the package, installs it into a copy of the deployment template in [`create-oggy`](create-oggy), and builds that for deploy.
 
 ### Releasing
 
-1. Update `version` in `package.json` and add the release to `CHANGELOG.md`, with an **Upgrading** section if users need to do anything.
+1. Update `version` in both `package.json` and `create-oggy/package.json` (they're released together, and `npm create` installs the Oggy of its own version), and add the release to `CHANGELOG.md`, with an **Upgrading** section if users need to do anything.
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
-3. The release workflow runs the tests and stages the release on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. Approve it with 2FA under **Staged Packages** on npmjs.com, or with `npm stage approve <id>`.
+3. The release workflow runs the tests and stages both packages on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. Approve them with 2FA under **Staged Packages** on npmjs.com, or with `npm stage approve <id>`.
 
 ## License
 
