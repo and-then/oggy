@@ -42,7 +42,7 @@ npx cf auth login
 npx cf d1 create --name oggy
 ```
 
-The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts` and in both scripts in `package.json`.
+The last command prints the new database's ID. Replace the placeholder `00000000-0000-4000-8000-000000000000` with it in `cloudflare.config.ts`. That's the only place it goes: `npm run deploy` and `npm run dev` read it from there.
 
 ### 3. Deploy
 

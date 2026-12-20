@@ -6,6 +6,8 @@ Oggy follows [semantic versioning](https://semver.org). Before 1.0, a minor vers
 
 Set up a new deployment with `npm create @and-then/oggy@latest my-oggy`. It creates the repository, installs Oggy and generates the secrets. The starter folder moved to [`create-oggy/template`](create-oggy/template).
 
+A new `oggy-migrate` command applies Oggy's migrations to the database in `cloudflare.config.ts`, so its ID no longer has to be repeated in `package.json`'s scripts.
+
 The starter deploys with Cloudflare's `cf` CLI instead of Wrangler. Settings move from `wrangler.jsonc` to `cloudflare.config.ts`. Nothing changes in Oggy itself, and existing deployments keep working with Wrangler.
 
 ### Upgrading
@@ -13,7 +15,7 @@ The starter deploys with Cloudflare's `cf` CLI instead of Wrangler. Settings mov
 Moving your deployment to `cf` is optional. It needs Node.js 22.19 or later. To move:
 
 1. Copy `cloudflare.config.ts`, `wrangler.config.ts` and `package.json` from [`create-oggy/template`](create-oggy/template) into your repository (`create-oggy/template/package.json` leaves out `@and-then/oggy`, so keep yours). Wrangler still builds the Worker and serves the dashboard's files from `wrangler.config.ts`.
-2. Move your settings from `wrangler.jsonc` into `cloudflare.config.ts`: your database ID (also in both scripts in `package.json`), `CF_ACCOUNT_ID`, `MANAGED_DOMAIN`, `CF_ZONE_ID` and any `routes` (now `domains`). If you use managed buckets, uncomment their three secrets. Then delete `wrangler.jsonc`.
+2. Move your settings from `wrangler.jsonc` into `cloudflare.config.ts`: your database ID, `CF_ACCOUNT_ID`, `MANAGED_DOMAIN`, `CF_ZONE_ID` and any `routes` (now `domains`). If you use managed buckets, uncomment their three secrets. Then delete `wrangler.jsonc`.
 3. Add `.cloudflare/` to `.gitignore`, run `npm install` and `npm run deploy`. Your secrets and your database's applied migrations carry over, because `cf` uses the same migrations table as Wrangler. Local development state moves from `.wrangler/` to `.cloudflare/`, so your local database starts empty.
 
 ## 0.2.0

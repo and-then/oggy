@@ -3,8 +3,8 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"deploy": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --dir node_modules/@and-then/oggy/migrations && cf deploy",
-		"dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --dir node_modules/@and-then/oggy/migrations --local && cf dev"
+		"deploy": "oggy-migrate && cf deploy",
+		"dev": "oggy-migrate --local && cf dev"
 	},
 	"devDependencies": {
 		"cf": "^1.2.0",

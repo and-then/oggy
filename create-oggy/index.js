@@ -63,6 +63,6 @@ Next:
   npx cf auth login
   npx cf d1 create --name oggy
 
-Replace 00000000-0000-4000-8000-000000000000 with the database ID it prints, in cloudflare.config.ts and in both scripts in package.json.
+Replace 00000000-0000-4000-8000-000000000000 in cloudflare.config.ts with the database ID it prints.
 Then deploy for the first time, which also uploads the secrets:
   npm run deploy -- --secrets-file .dev.vars`);

@@ -17,7 +17,7 @@ export default defineConfig({
 		env: {
 			DB: bindings.d1({
 				name: 'oggy',
-				// Replace with the id that `npx cf d1 create --name oggy` prints, here and in both scripts in package.json.
+				// Replace with the id that `npx cf d1 create --name oggy` prints. `npm run deploy` reads it from here.
 				id: '00000000-0000-4000-8000-000000000000',
 			}),
 			// Only needed for managed buckets (buckets Oggy creates for you).

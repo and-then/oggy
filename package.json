@@ -15,7 +15,11 @@
 		"satori"
 	],
 	"type": "module",
+	"bin": {
+		"oggy-migrate": "bin/oggy-migrate.js"
+	},
 	"files": [
+		"bin",
 		"dist",
 		"public",
 		"migrations"
@@ -30,7 +34,7 @@
 		"build": "rm -rf dist && tsc -p tsconfig.build.json && rm cloudflare.config.js",
 		"prepare": "cf workers types",
 		"prepack": "npm run build",
-		"dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local && cf dev",
+		"dev": "node bin/oggy-migrate.js --local && cf dev",
 		"start": "cf dev",
 		"test": "vitest",
 		"cf-typegen": "cf workers types",
