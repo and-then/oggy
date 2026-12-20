@@ -1,6 +1,6 @@
 {
 	"name": "@and-then/oggy",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Renders Open Graph images once and stores them in Cloudflare R2. Self-hosted on Cloudflare Workers.",
 	"license": "MIT",
 	"repository": {

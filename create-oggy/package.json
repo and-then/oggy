@@ -1,6 +1,6 @@
 {
 	"name": "@and-then/create-oggy",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Sets up your own deployment of Oggy: npm create @and-then/oggy@latest",
 	"license": "MIT",
 	"repository": {
