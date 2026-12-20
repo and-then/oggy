@@ -1,7 +1,8 @@
 name: Release
 
-# Publishes to npm when a version tag is pushed: bump "version" in package.json, add it to CHANGELOG.md,
-# commit, then `git tag v1.2.3 && git push --tags`.
+# Stages a release on npm when a version tag is pushed, using trusted publishing: no npm token involved.
+# Bump "version" in package.json, add it to CHANGELOG.md, commit, then `git tag v1.2.3 && git push origin v1.2.3`.
+# The release goes live once a maintainer approves it with 2FA on npmjs.com (Staged Packages) or `npm stage approve`.
 on:
   push:
     tags: ['v*']
@@ -11,19 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # lets npm sign provenance: a record that this repository and workflow built the package
+      id-token: write # lets npm verify this workflow through OIDC, and sign provenance
     steps:
       - uses: actions/checkout@v4
+      # No dependency cache in the release job, so a poisoned cache can't end up in a published package.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run typecheck
       - run: npm test -- --run
       - name: Check the tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm stage publish

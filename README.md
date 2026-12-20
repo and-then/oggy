@@ -175,9 +175,8 @@ Rendering needs internet access, because the font comes from Google Fonts. The t
 ### Releasing
 
 1. Update `version` in `package.json` and add the release to `CHANGELOG.md`, with an **Upgrading** section if users need to do anything.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`.
-
-The release workflow runs the tests and publishes to npm. It needs an npm token with publish rights in the repository secret `NPM_TOKEN`.
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+3. The release workflow runs the tests and stages the release on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. Approve it with 2FA under **Staged Packages** on npmjs.com, or with `npm stage approve <id>`.
 
 ## License
 
